@@ -1,5 +1,5 @@
-@import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/gabarito";
+/* Lexend : police dessinée pour faciliter la lecture */
+@import "@fontsource-variable/lexend";
 @import "tailwindcss";
 
 /* Palette Zaide, accent « Indigo électrique ».
@@ -41,8 +41,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Gabarito Variable', 'Schibsted Grotesk Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
@@ -64,12 +64,12 @@
   html { scroll-padding-top: 10rem; -webkit-text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--fg);
-    font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6;
+    font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.65;
   }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.12; text-wrap: balance; letter-spacing: -0.01em; }
-  h1 { font-size: clamp(2.25rem, 6vw, 3.75rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02; }
-  h2 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); }
-  h3 { font-size: 1.3125rem; line-height: 1.25; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; text-wrap: balance; letter-spacing: -0.015em; }
+  h1 { font-size: clamp(1.95rem, 5vw, 3.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  h2 { font-size: clamp(1.5rem, 3vw, 2.125rem); }
+  h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
   p, li, dd, h1, h2, h3, a { overflow-wrap: break-word; }
   button, summary, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -153,7 +153,7 @@
 
   details > summary { list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
-  details[open] .when-closed, details:not([open]) .when-open { display: none; }
+  details[open] > summary .when-closed, details:not([open]) > summary .when-open { display: none; }
 
   .noscroll { scrollbar-width: none; }
   .noscroll::-webkit-scrollbar { display: none; }

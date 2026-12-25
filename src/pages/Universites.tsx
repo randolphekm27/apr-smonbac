@@ -1,6 +1,7 @@
 import React from 'react';
 import { UniversityCard } from '../components/cards';
 import { Load, PageHead } from '../components/ui';
+import { EcoleTabs } from './EcolesPrivees';
 import { loadUniversities, useAsync } from '../lib/data';
 import { useTitle } from '../lib/router';
 
@@ -9,8 +10,9 @@ export default function Universites() {
   const state = useAsync(loadUniversities, []);
   return (
     <>
-      <PageHead title="Universités et établissements" intro="Entre dans une université pour voir ses écoles, ses filières et ses contacts." />
+      <PageHead title="Universités et écoles" intro="Choisis une université pour voir ses écoles." />
       <div className="wrap">
+        <EcoleTabs current="publiques" />
         <Load state={state} what="les universités">
           {(list) => (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

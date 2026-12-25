@@ -34,7 +34,7 @@ export default function Stages() {
   return (
     <>
       <div className="no-print">
-        <PageHead title="Stages et premier CV" intro="Où demander un stage, comment te présenter, et un CV prêt à imprimer en quelques minutes." />
+        <PageHead title="Stages et premier CV" intro="Où chercher un stage, et un CV prêt à imprimer." />
         <div className="wrap">
           <Section title="Où chercher">
             <dl className="grid gap-4 md:grid-cols-2">
@@ -52,7 +52,7 @@ export default function Stages() {
       <section className="wrap" id="cv">
         <div className="no-print pt-8 pb-6 md:pt-12">
           <h2>Crée ton CV</h2>
-          <p className="mt-3 max-w-2xl text-muted">Remplis ce que tu as : les parties vides n’apparaissent pas. Rien n’est envoyé ni enregistré.</p>
+          <p className="mt-3 max-w-2xl text-muted">Remplis ce que tu as. Rien n’est envoyé.</p>
         </div>
         <div className="grid items-start gap-10 lg:grid-cols-2 print:block">
           <form className="card no-print space-y-5 p-5 md:p-8" onSubmit={(e) => { e.preventDefault(); window.print(); }}>

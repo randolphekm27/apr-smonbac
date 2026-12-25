@@ -11,8 +11,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/gabarito": "^6.0.0",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@fontsource-variable/lexend": "^6.0.0",
     "@google/genai": "^2.4.0",
     "@supabase/supabase-js": "^2.110.6",
     "@tailwindcss/vite": "^4.1.14",

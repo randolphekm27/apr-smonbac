@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Award, BookOpen, Briefcase, Check, GraduationCap, Search, Trophy } from 'lucide-react';
 import { DomainTile, UniversityCard } from '../components/cards';
 import { MoreLink, ProjectBanner, Section } from '../components/ui';
+import { Carreau, Forme, Mosaique } from '../components/Motif';
+import { ECOLES_PRIVEES } from '../content/prives';
 import { IDEAS } from '../content/ideas';
 import { loadMajors, loadUniversities, useAsync } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
@@ -10,25 +12,25 @@ import { Link, navigate, useTitle } from '../lib/router';
 import { IdeaTile, ProjectTile } from './Projets';
 
 // Exemple tiré de la fiche « Sécurité Informatique »
-const MARCHES = [
-  { label: 'Ton bac', value: 'Série C', width: 'w-[64%]', height: 'xl:h-[34%]', tone: 'bg-[#2a33c4]' },
-  { label: 'Ton école', value: 'IFRI, à l’UAC', width: 'w-[76%]', height: 'xl:h-[54%]', tone: 'bg-[#14173f]' },
-  { label: 'Ta filière', value: 'Sécurité informatique', width: 'w-[88%]', height: 'xl:h-[74%]', tone: 'bg-[#dfe1ff] text-[#14173f]' },
-  { label: 'Ton métier', value: 'Expert en cybersécurité', width: 'w-full', height: 'xl:h-[94%]', tone: 'bg-safran text-[#14173f]' },
+const MARCHES: { label: string; value: string; width: string; height: string; tone: string; forme: Forme; shape: string }[] = [
+  { label: 'Ton bac', value: 'Série C', width: 'w-[64%]', height: 'xl:h-[45%]', tone: 'bg-[#2a33c4]', forme: 'arche', shape: '#aeb4ff' },
+  { label: 'Ton école', value: 'IFRI, à l’UAC', width: 'w-[76%]', height: 'xl:h-[61%]', tone: 'bg-[#14173f]', forme: 'onde', shape: '#f2552c' },
+  { label: 'Ta filière', value: 'Sécurité informatique', width: 'w-[88%]', height: 'xl:h-[77%]', tone: 'bg-[#dfe1ff] text-[#14173f]', forme: 'pixels', shape: '#3a45f0' },
+  { label: 'Ton métier', value: 'Expert en cybersécurité', width: 'w-full', height: 'xl:h-[94%]', tone: 'bg-safran text-[#14173f]', forme: 'marche', shape: '#14173f' },
 ];
 const FREQUENTES = ['Informatique', 'Médecine', 'Droit', 'Génie civil', 'Gestion'];
 const RUBRIQUES = [
-  { to: '/filieres', icon: BookOpen, title: 'Filières', text: 'Ce qu’on y étudie, et pour devenir quoi', tone: 'indigo' },
-  { to: '/orientation/universites', icon: GraduationCap, title: 'Universités', text: 'Les écoles et leurs formations', tone: 'corail' },
-  { to: '/concours', icon: Trophy, title: 'Concours', text: 'Les filières qui recrutent sur épreuves', tone: 'safran' },
-  { to: '/bourses', icon: Award, title: 'Bourses', text: 'Qui paie quoi, et comment être classé', tone: 'emeraude' },
-  { to: '/stages', icon: Briefcase, title: 'Stages et CV', text: 'Ton premier CV, prêt à imprimer', tone: 'nuit' },
+  { to: '/filieres', icon: BookOpen, title: 'Filières', text: 'Cours et métiers', tone: 'indigo' },
+  { to: '/orientation/universites', icon: GraduationCap, title: 'Universités', text: 'Écoles publiques et privées', tone: 'corail' },
+  { to: '/concours', icon: Trophy, title: 'Concours', text: 'Entrer sur épreuves', tone: 'safran' },
+  { to: '/bourses', icon: Award, title: 'Bourses', text: 'Qui paie quoi', tone: 'emeraude' },
+  { to: '/stages', icon: Briefcase, title: 'Stages et CV', text: 'Fais ton premier CV', tone: 'nuit' },
 ];
 const REPONSES = [
-  ['Ce que tu vas apprendre', 'Les matières, le déroulé des années et ce que tu sauras faire à la sortie.'],
-  ['Si tu peux y entrer', 'Les séries de bac acceptées, classement ou concours, et les matières qui comptent.'],
-  ['Ce que ça coûte', 'Le nombre de places boursières et de places aide/FPP de la filière.'],
-  ['Ce que tu peux devenir', 'Les métiers un par un, le secteur qui recrute et les études possibles ensuite.'],
+  ['Ce que tu vas apprendre', 'Les matières, année par année.'],
+  ['Si tu peux y entrer', 'Ta série de bac, classement ou concours.'],
+  ['Ce que ça coûte', 'Le nombre de places avec bourse ou aide.'],
+  ['Ce que tu peux devenir', 'Les métiers et le secteur qui recrute.'],
 ];
 
 export default function Accueil() {
@@ -41,9 +43,9 @@ export default function Accueil() {
   const counts = new Map<DomaineEtude, number>();
   majors.data?.forEach((m) => counts.set(m.domaine, (counts.get(m.domaine) || 0) + 1));
   const stats: [number, string][] = majors.data?.length ? [
-    [majors.data.length, 'filières détaillées'],
-    [new Set(majors.data.map((m) => m.school?.slug).filter(Boolean)).size, 'écoles et instituts'],
-    [majors.data.filter((m) => m.mode_entree === 'Concours').length, 'filières sur concours'],
+    [majors.data.length, 'filières publiques'],
+    [ECOLES_PRIVEES.reduce((n, e) => n + e.filieres.length, 0), 'filières privées'],
+    [new Set(majors.data.map((m) => m.school?.slug).filter(Boolean)).size + ECOLES_PRIVEES.length, 'écoles et instituts'],
     [majors.data.reduce((n, m) => n + (m.bourse || 0), 0), 'places boursières'],
   ] : [];
 
@@ -52,9 +54,9 @@ export default function Accueil() {
       <div className="wrap pt-3">
         <section className="panel grid gap-x-10 lg:grid-cols-[1.2fr_1fr] xl:min-h-[37rem] xl:grid-cols-[1fr_1.12fr]">
           <div className="px-6 pt-10 pb-8 md:px-14 md:pt-16 lg:self-center lg:pr-0 lg:pb-16">
-            <h1 className="text-[clamp(2.6rem,10vw,4.75rem)]">Ton avenir commence <span className="text-safran">après le bac.</span></h1>
+            <h1 className="text-[clamp(2.2rem,8.6vw,3.9rem)]">Ton avenir commence <span className="text-safran">après le bac.</span></h1>
             <p className="mt-6 max-w-xl text-lg md:text-xl">
-              Toutes les écoles et filières du guide officiel du Bénin : ce qu’on y apprend, comment y entrer et le métier au bout.
+              Trouve une filière. Vois l’école, les places et les métiers possibles.
             </p>
             <form
               role="search"
@@ -76,9 +78,10 @@ export default function Accueil() {
           {/* Les marches du logo, du bac au métier */}
           <ol aria-label="Exemple de parcours" className="flex flex-col gap-2 px-6 pb-8 md:px-14 lg:self-center lg:pl-0 lg:py-10 xl:flex-row xl:items-end xl:self-stretch xl:pt-10 xl:pr-8 xl:pb-0">
             {MARCHES.map((m, i) => (
-              <li key={m.label} style={{ '--i': i } as React.CSSProperties} className={`monte rounded-2xl px-4 py-3 xl:w-1/4 xl:rounded-3xl xl:rounded-b-none xl:px-3.5 xl:pt-5 ${m.width} ${m.height} ${m.tone}`}>
+              <li key={m.label} style={{ '--i': i } as React.CSSProperties} className={`monte relative overflow-hidden rounded-2xl px-4 py-3 xl:w-1/4 xl:rounded-3xl xl:rounded-b-none xl:px-3.5 xl:pt-5 ${m.width} ${m.height} ${m.tone}`}>
                 <p className="text-[0.9375rem]">{m.label}</p>
-                <p className="font-display text-lg leading-tight font-bold xl:mt-1 xl:text-[1.0625rem]">{m.value}</p>
+                <p className="font-display text-lg leading-tight font-bold xl:mt-1 xl:text-[0.9375rem]">{m.value}</p>
+                <span aria-hidden="true" style={{ color: m.shape }}><Carreau forme={m.forme} className="absolute top-0 right-0 h-full translate-x-[35%] max-[22.5rem]:hidden xl:translate-x-0 xl:top-auto xl:bottom-0 xl:h-auto xl:w-full" /></span>
               </li>
             ))}
           </ol>
@@ -120,8 +123,9 @@ export default function Accueil() {
 
         <section className="panel panel-nuit my-8 grid gap-10 px-6 py-10 md:p-14 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
           <div>
-            <h2 className="text-[clamp(2rem,4.4vw,3.25rem)]">Chaque fiche répond à tes vraies questions</h2>
+            <h2 className="text-[clamp(1.75rem,3.6vw,2.75rem)]">Tout savoir sur une filière</h2>
             <Link to="/filieres" className="btn btn-full mt-7">Voir les filières</Link>
+            <Mosaique seed="fiches" sur="nuit" cols={5} rows={2} className="mt-9 hidden max-w-sm rounded-3xl lg:block" />
           </div>
           <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
             {REPONSES.map(([title, text]) => (
@@ -152,7 +156,7 @@ export default function Accueil() {
             <div className="grid gap-4 md:grid-cols-3">{IDEAS.slice(0, 3).map((idea) => <IdeaTile key={idea.slug} idea={idea} />)}</div>
           </Section>
         )}
-        <ProjectBanner>Tu as une idée ou un projet en route ? Présente-le en quelques minutes, sans créer de compte.</ProjectBanner>
+        <ProjectBanner>Tu as un projet ? Montre-le, sans créer de compte.</ProjectBanner>
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bookmark, Check, Image as ImageIcon, Info, Share2, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, ChevronDown, Image as ImageIcon, Info, Share2, type LucideIcon, SlidersHorizontal } from 'lucide-react';
 import { Async } from '../lib/data';
+import { Forme, Mosaique } from './Motif';
 import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
 import { Link } from '../lib/router';
 import { Saved, toggleSaved, useSaved } from '../lib/storage';
@@ -10,18 +11,6 @@ export function Mark({ className = 'h-7 w-7' }: { className?: string }) {
   return (
     <svg viewBox="0 0 28 28" className={className} fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 22h7v-7.5h7.5V7H25" />
-    </svg>
-  );
-}
-
-// Les mêmes marches en grand, posées dans le coin des panneaux.
-export function Steps({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 400 300" aria-hidden="true" className={`pointer-events-none absolute right-0 bottom-0 -z-10 ${className}`} fill="currentColor">
-      <rect x="0" y="225" width="124" height="120" rx="30" opacity=".10" />
-      <rect x="92" y="150" width="124" height="200" rx="30" opacity=".10" />
-      <rect x="184" y="75" width="124" height="280" rx="30" opacity=".10" />
-      <rect x="276" y="0" width="160" height="350" rx="30" opacity=".10" />
     </svg>
   );
 }
@@ -45,29 +34,34 @@ export function Go() {
 
 export type Crumb = { label: string; to: string };
 
-export function PageHead({ title, intro, crumbs, icon, children }: {
-  title: string; intro?: React.ReactNode; crumbs?: Crumb[]; icon?: React.ReactNode; children?: React.ReactNode;
+export function PageHead({ title, intro, crumbs, icon, forme, children }: {
+  title: string; intro?: React.ReactNode; crumbs?: Crumb[]; icon?: React.ReactNode; forme?: Forme; children?: React.ReactNode;
 }) {
   return (
     <div className="wrap pt-3 pb-8 md:pb-10">
-      <header className="panel px-6 py-9 md:px-14 md:py-14">
-        <Steps className="h-24 md:h-full" />
-        {crumbs && (
-          <nav aria-label="Fil d’Ariane" className="mb-5 text-[0.9375rem]">
-            <ol className="flex flex-wrap items-center gap-x-2">
-              {crumbs.map((c, i) => (
-                <li key={c.to} className="flex items-center gap-2">
-                  {i > 0 && <span aria-hidden="true">/</span>}
-                  <Link to={c.to} className="inline-block py-1.5 underline-offset-4 hover:underline">{c.label}</Link>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-        {icon && <div className="mb-5">{icon}</div>}
-        <h1 className="max-w-4xl">{title}</h1>
-        {intro && <div className="mt-5 max-w-2xl text-lg">{intro}</div>}
-        {children}
+      <header className="panel flex flex-col lg:min-h-60 lg:flex-row">
+        <div className="grow px-6 pt-8 pb-7 md:px-14 md:py-12 lg:self-center">
+          {crumbs && (
+            <nav aria-label="Fil d’Ariane" className="mb-4 text-[0.9375rem]">
+              <ol className="flex flex-wrap items-center gap-x-2">
+                {crumbs.map((c, i) => (
+                  <li key={c.to} className="flex items-center gap-2">
+                    {i > 0 && <span aria-hidden="true">/</span>}
+                    <Link to={c.to} className="inline-block py-1.5 underline-offset-4 hover:underline">{c.label}</Link>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          {icon && <div className="mb-5">{icon}</div>}
+          <h1 className="max-w-3xl">{title}</h1>
+          {intro && <div className="mt-4 max-w-2xl text-lg">{intro}</div>}
+          {children}
+        </div>
+        <Mosaique seed={title} forme={forme} cols={8} rows={1} className="w-full lg:hidden" />
+        <div className="relative hidden w-80 shrink-0 overflow-hidden lg:block">
+          <Mosaique seed={title} forme={forme} cols={4} rows={14} className="absolute inset-x-0 top-0 w-80" />
+        </div>
       </header>
     </div>
   );
@@ -110,11 +104,31 @@ export function Notice({ title, children }: { title?: string; children: React.Re
 // Bandeau d'appel vers le partage de projets
 export function ProjectBanner({ children }: { children: React.ReactNode }) {
   return (
-    <div className="panel my-8 flex flex-col items-start justify-between gap-6 p-7 md:flex-row md:items-center md:px-12 md:py-10">
-      <Steps className="h-24 md:h-full" />
-      <p className="max-w-xl font-display text-xl leading-snug font-semibold md:text-2xl">{children}</p>
-      <Link to="/projets/partager" className="btn btn-full shrink-0">Partager un projet</Link>
+    <div className="panel my-8 flex flex-col md:flex-row">
+      <div className="flex grow flex-col items-start justify-center gap-5 p-7 md:p-10">
+        <p className="max-w-xl font-display text-xl leading-snug font-semibold md:text-2xl">{children}</p>
+        <Link to="/projets/partager" className="btn btn-full shrink-0">Partager un projet</Link>
+      </div>
+      <Mosaique seed="projets" cols={8} rows={1} className="w-full md:hidden" />
+      <Mosaique seed="projets" cols={4} rows={2} className="hidden h-48 shrink-0 self-end md:block" />
     </div>
+  );
+}
+
+// Deux ou trois pages sœurs, en onglets
+export function Tabs({ label, items }: { label: string; items: { to: string; label: string; current: boolean }[] }) {
+  return (
+    <nav aria-label={label} className="mb-6">
+      <ul className="inline-flex max-w-full gap-1 rounded-full bg-surface p-1.5 shadow-(--shadow)">
+        {items.map((i) => (
+          <li key={i.to}>
+            <Link to={i.to} aria-current={i.current ? 'page' : undefined} className="flex min-h-12 items-center rounded-full px-2.5 text-[0.875rem] font-semibold whitespace-nowrap transition-colors hover:bg-soft aria-[current=page]:bg-accent aria-[current=page]:text-white min-[23rem]:px-4 sm:px-5 sm:text-base">
+              {i.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -176,13 +190,17 @@ export function Photo({ src, sizes, className = '' }: { src?: string | null; siz
   );
 }
 
+const sentences = (text: string) => text.split(/(?<=[a-zà-ÿ0-9)»%]{2}[.!?])\s+(?=[A-ZÀ-Ý«])/);
+
 // Textes de la base : lignes « ### titre », puces et paragraphes.
-export function RichText({ text }: { text: string }) {
+// Les longs paragraphes sont affichés phrase par phrase, pour se lire vite.
+// `fold` : ne montre que les premières phrases, le reste s'ouvre d'un appui.
+export function RichText({ text, fold = 0 }: { text: string; fold?: number }) {
   const blocks: React.ReactNode[] = [];
   let bullets: string[] = [];
   const flush = () => {
     if (!bullets.length) return;
-    blocks.push(<ul key={blocks.length} className="list-disc space-y-1.5 pl-5">{bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>);
+    blocks.push(<ul key={blocks.length} className="list-disc space-y-2 pl-5 marker:text-accent-text">{bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>);
     bullets = [];
   };
   for (const raw of text.split('\n')) {
@@ -190,21 +208,33 @@ export function RichText({ text }: { text: string }) {
     if (!line) continue;
     if (/^[-*•]\s+/.test(line)) { bullets.push(line.replace(/^[-*•]\s+/, '')); continue; }
     flush();
-    blocks.push(line.startsWith('###')
-      ? <h3 key={blocks.length}>{line.replace(/^#+\s*/, '')}</h3>
-      : <p key={blocks.length}>{line}</p>);
+    if (line.startsWith('###')) blocks.push(<h3 key={blocks.length}>{line.replace(/^#+\s*/, '')}</h3>);
+    else (line.length > 200 ? sentences(line) : [line]).forEach((p) => blocks.push(<p key={blocks.length}>{p}</p>));
   }
   flush();
-  return <div className="prose">{blocks}</div>;
+  if (!fold || blocks.length <= fold + 1) return <div className="prose">{blocks}</div>;
+  return (
+    <>
+      <div className="prose">{blocks.slice(0, fold)}</div>
+      <details className="mt-3 flex flex-col">
+        <summary className="link inline-flex min-h-11 items-center gap-2">
+          <span className="when-closed">Lire la suite</span><span className="when-open">Réduire</span>
+          <ChevronDown className="h-5 w-5 transition-transform in-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="prose mt-2">{blocks.slice(fold)}</div>
+      </details>
+    </>
+  );
 }
 
-export function Facts({ items }: { items: [string, React.ReactNode][] }) {
+export function Facts({ items }: { items: [string, React.ReactNode, LucideIcon][] }) {
   const known = items.filter(([, value]) => value !== null && value !== undefined && value !== '');
   if (!known.length) return null;
   return (
     <dl className={`grid grid-cols-2 gap-3 md:gap-4 ${known.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
-      {known.map(([label, value]) => (
+      {known.map(([label, value, Icon]) => (
         <div key={label} className="card p-4 last:odd:col-span-2 md:p-6 lg:last:odd:col-span-1">
+          <Icon className="mb-3 h-6 w-6 text-accent-text" strokeWidth={2.2} aria-hidden="true" />
           <dt className="text-[0.9375rem] text-muted">{label}</dt>
           <dd className="mt-1 font-display text-xl leading-snug font-bold md:text-2xl">{value}</dd>
         </div>

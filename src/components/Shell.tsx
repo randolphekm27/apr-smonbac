@@ -2,11 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Bookmark, GraduationCap, House, Lightbulb, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { BRAND, OFFICIAL_PORTAL } from '../brand';
 import { Link, useLocation } from '../lib/router';
+import { Mosaique } from './Motif';
 import { Mark } from './ui';
 
 const ORIENTATION = [
   { to: '/filieres', label: 'Filières' },
   { to: '/orientation/universites', label: 'Universités' },
+  { to: '/ecoles-privees', label: 'Écoles privées' },
   { to: '/concours', label: 'Concours' },
   { to: '/bourses', label: 'Bourses' },
   { to: '/stages', label: 'Stages et CV' },
@@ -17,10 +19,11 @@ const CREATION = [
   { to: '/projets/idees', label: 'Idées à lancer' },
   { to: '/projets/partager', label: 'Partager un projet' },
 ];
-const DESKTOP = [...ORIENTATION, { to: '/projets', label: 'Projets' }];
+const DESKTOP = [...ORIENTATION.filter((i) => i.to !== '/ecoles-privees'), { to: '/projets', label: 'Projets' }];
 
 function isActive(path: string, to: string) {
   if (to === '/filieres') return path === to || path.startsWith('/orientation/filiere/');
+  if (to === '/orientation/universites' && path === '/ecoles-privees') return true;
   if (to === '/') return path === '/' || path === '/accueil';
   return path === to || path.startsWith(`${to}/`);
 }
@@ -155,12 +158,15 @@ export function Footer() {
   return (
     <footer className="no-print mt-12 pb-28 lg:pb-6">
       <div className="wrap">
-        <div className="panel panel-nuit grid gap-10 px-6 py-10 sm:grid-cols-2 md:p-14 lg:grid-cols-4">
+        <div className="panel panel-nuit">
+          <Mosaique seed="pied" sur="nuit" cols={16} rows={1} className="hidden w-full md:block" />
+          <Mosaique seed="pied" sur="nuit" cols={8} rows={1} className="w-full md:hidden" />
+          <div className="grid gap-10 px-6 py-10 sm:grid-cols-2 md:p-14 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <p className="group flex items-center gap-3 font-display text-2xl font-extrabold"><Logo /> {BRAND.name}</p>
             <p className="mt-5 max-w-md">
-              Site indépendant, qui n’est pas celui du ministère. Les informations viennent du Guide d’information universitaire 2025-2026.
-              Pour tes vœux et le calendrier, va sur le portail officiel{' '}
+              Site indépendant du ministère. Source : Guide d’information universitaire 2025-2026.
+              Pour faire tes vœux, va sur{' '}
               <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>.
             </p>
           </div>
@@ -174,6 +180,7 @@ export function Footer() {
               </ul>
             </nav>
           ))}
+          </div>
         </div>
       </div>
     </footer>

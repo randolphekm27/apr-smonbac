@@ -1,4 +1,5 @@
 import React from 'react';
+import { Building2, CalendarDays, GraduationCap, Landmark, MapPin } from 'lucide-react';
 import { Contacts } from '../components/Contacts';
 import { Facts, Go, Load, NotFound, PageHead, Photo, RichText, Section } from '../components/ui';
 import { loadUniversity, plural, useAsync } from '../lib/data';
@@ -16,7 +17,7 @@ export default function Universite({ slug }: { slug: string }) {
       <PageHead title={u.nom} intro={u.description} crumbs={[{ label: 'Universités', to: '/orientation/universites' }]} />
       <div className="wrap">
         <Photo src={u.banner_url || u.logo_url} sizes="(min-width: 1184px) 70rem, 100vw" className="mb-4 h-52 w-full rounded-[2rem] md:h-80" />
-        <Facts items={[['Création', u.annee_creation], ['Ville', u.ville], ['Statut', u.statut], ['Écoles et instituts', schools.length || null], ['Campus', u.stats_campuses !== u.ville && u.stats_campuses]]} />
+        <Facts items={[['Création', u.annee_creation, CalendarDays], ['Ville', u.ville, MapPin], ['Statut', u.statut, Landmark], ['Écoles et instituts', schools.length || null, GraduationCap], ['Campus', u.stats_campuses !== u.ville && u.stats_campuses, Building2]]} />
 
         <Section title="Écoles et instituts">
           {schools.length ? (

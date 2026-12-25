@@ -6,6 +6,7 @@ import Accueil from './pages/Accueil';
 import Bourses from './pages/Bourses';
 import Concours from './pages/Concours';
 import Ecole from './pages/Ecole';
+import EcolesPrivees from './pages/EcolesPrivees';
 import Filiere from './pages/Filiere';
 import Filieres from './pages/Filieres';
 import Guides from './pages/Guides';
@@ -22,6 +23,7 @@ function route(path: string): React.ReactNode {
     case '/accueil': return <Accueil />;
     case '/filieres': return <Filieres />;
     case '/orientation/universites': return <Universites />;
+    case '/ecoles-privees': return <EcolesPrivees />;
     case '/concours': return <Concours />;
     case '/bourses': return <Bourses />;
     case '/stages': return <Stages />;

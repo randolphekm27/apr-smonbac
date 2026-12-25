@@ -1,6 +1,7 @@
 import React from 'react';
-import { MapPin, School as SchoolIcon, TrendingUp } from 'lucide-react';
-import { DomainIcon, Facts, Load, NotFound, PageHead, Photo, ProjectBanner, RichText, SaveButton, ShareButton, Steps } from '../components/ui';
+import { Award, Briefcase, Clock, DoorOpen, GraduationCap, HandCoins, MapPin, School as SchoolIcon, TrendingUp, UserRoundCheck } from 'lucide-react';
+import { Carreau, FORME_DOMAINE } from '../components/Motif';
+import { DomainIcon, Facts, Load, NotFound, PageHead, Photo, ProjectBanner, RichText, SaveButton, ShareButton } from '../components/ui';
 import { loadMajor, useAsync } from '../lib/data';
 import { parseDebouches } from '../lib/debouches';
 import { domaineDe, sigleUniversite } from '../lib/domaines';
@@ -40,6 +41,7 @@ export default function Filiere({ slug }: { slug: string }) {
     <>
       <PageHead
         title={m.nom}
+        forme={FORME_DOMAINE[domaineDe(m.nom)]}
         icon={<DomainIcon domaine={domaineDe(m.nom)} className="h-16 w-16 shadow-lg" />}
         crumbs={[{ label: 'Filières', to: '/filieres' }, ...(university ? [{ label: sigleUniversite(university.slug), to: urls.university(university.slug) }] : [])]}
       >
@@ -60,10 +62,10 @@ export default function Filiere({ slug }: { slug: string }) {
 
       <div className="wrap -mt-5 md:-mt-6">
         <Facts items={[
-          ['Mode d’entrée', m.mode_entree],
-          ['Durée', m.duree_etudes],
-          ['Places boursières', m.bourse?.toLocaleString('fr-FR')],
-          ['Places aide/FPP', m.aide_fpp?.toLocaleString('fr-FR')],
+          ['Mode d’entrée', m.mode_entree, DoorOpen],
+          ['Durée', m.duree_etudes, Clock],
+          ['Places boursières', m.bourse?.toLocaleString('fr-FR'), Award],
+          ['Places aide/FPP', m.aide_fpp?.toLocaleString('fr-FR'), HandCoins],
         ]} />
         <p className="mt-3 text-[0.9375rem] text-muted">Quotas du Guide d’information universitaire 2025-2026.</p>
       </div>
@@ -81,14 +83,15 @@ export default function Filiere({ slug }: { slug: string }) {
           <h2 className="mb-5">Présentation</h2>
           <div className={m.photo_couverture_url || d?.pourQui ? 'grid gap-4 lg:grid-cols-[1fr_23rem]' : ''}>
             <Card>
-              {m.description ? <RichText text={m.description} /> : <Pending>Description en cours de rédaction.</Pending>}
+              {m.description ? <RichText text={m.description} fold={2} /> : <Pending>Description en cours de rédaction.</Pending>}
               {m.objectifs_pedagogiques && <Block title="Objectifs"><RichText text={m.objectifs_pedagogiques} /></Block>}
             </Card>
             <div className="flex flex-col gap-4 empty:hidden">
               <Photo src={m.photo_couverture_url} sizes="(min-width: 1024px) 23rem, 100vw" className="h-60 w-full rounded-[1.75rem]" />
               {d?.pourQui && (
                 <div className="tone tone-indigo relative isolate grow overflow-hidden rounded-[1.75rem] p-6 md:p-8">
-                  <Steps className="h-28" />
+                  <Carreau forme={FORME_DOMAINE[domaineDe(m.nom)]} className="absolute -top-3 -right-3 -z-10 h-28 opacity-25" />
+                  <UserRoundCheck className="mb-4 h-8 w-8" aria-hidden="true" />
                   <h3 className="text-2xl">Pour qui ?</h3><p className="mt-3 text-lg">{d.pourQui}</p>
                 </div>
               )}
@@ -110,12 +113,12 @@ export default function Filiere({ slug }: { slug: string }) {
               {has(d.intro) && <div className="mt-4"><Card><RichText text={d.intro.join('\n')} /></Card></div>}
               {has(d.metiers) && (
                 <ul className={`mt-4 grid gap-4 md:grid-cols-2 ${[2, 4].includes(d.metiers.length) ? '' : 'lg:grid-cols-3'}`}>
-                  {d.metiers.map((x, i) => <li key={i} className="card p-6"><h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></li>)}
+                  {d.metiers.map((x, i) => <li key={i} className="card p-6"><Briefcase className="mb-4 h-6 w-6 text-accent-text" strokeWidth={2.2} aria-hidden="true" /><h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></li>)}
                 </ul>
               )}
               {has(d.suite) && (
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  {d.suite.map((x, i) => <div key={i} className="rounded-[1.75rem] bg-soft p-6 md:p-8"><h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></div>)}
+                  {d.suite.map((x, i) => <div key={i} className="rounded-[1.75rem] bg-soft p-6 md:p-8">{/^poursuivre/i.test(x.titre) ? <GraduationCap className="mb-4 h-7 w-7 text-accent-text" aria-hidden="true" /> : <TrendingUp className="mb-4 h-7 w-7 text-accent-text" aria-hidden="true" />}<h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></div>)}
                 </div>
               )}
             </>
@@ -156,7 +159,7 @@ export default function Filiere({ slug }: { slug: string }) {
           <h2 className="mb-5">Ce que tu vas apprendre</h2>
           <Card>
             {m.programme_resume
-              ? <RichText text={m.programme_resume} />
+              ? <RichText text={m.programme_resume} fold={3} />
               : !has(m.cours_principaux) && <Pending>Le programme détaillé est à demander à l’établissement.</Pending>}
             {has(m.cours_principaux) && (
               <Block title="Cours principaux">
@@ -170,7 +173,7 @@ export default function Filiere({ slug }: { slug: string }) {
               </Block>
             )}
             {has(m.cours_optionnels) && <Block title="Options"><List items={m.cours_optionnels.map((c) => c.nom)} /></Block>}
-            {m.competences_visees && <Block title="Ce que tu sauras faire"><RichText text={m.competences_visees} /></Block>}
+            {m.competences_visees && <Block title="Ce que tu sauras faire"><RichText text={m.competences_visees} fold={4} /></Block>}
             {has(m.projets_typiques) && (
               <Block title="Projets réalisés pendant la formation">
                 <ul className="prose list-disc pl-5">{m.projets_typiques.map((p, i) => <li key={i}>{p}</li>)}</ul>

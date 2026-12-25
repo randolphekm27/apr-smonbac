@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Building2, Search } from 'lucide-react';
 import { MajorRow } from '../components/cards';
-import { Filters, Load, PageHead, Select } from '../components/ui';
+import { Filters, Go, Load, PageHead, Select } from '../components/ui';
+import { chercherPrive } from './EcolesPrivees';
 import { BACS, loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
-import { setQuery, useLocation, useTitle } from '../lib/router';
+import { Link, setQuery, useLocation, useTitle } from '../lib/router';
 
 const PAGE = 30;
 
@@ -13,7 +14,7 @@ export default function Filieres() {
   const majors = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead title="Trouve ta filière" intro="Cherche par nom, école ou université, puis affine avec ta série de bac." />
+      <PageHead title="Trouve ta filière" intro="Tape un mot, ou choisis un domaine." />
       <div className="wrap pb-10"><Load state={majors} what="les filières">{(data) => <Results majors={data} />}</Load></div>
     </>
   );
@@ -45,6 +46,8 @@ function Results({ majors }: { majors: MajorSummary[] }) {
   );
   const filtered = !!(q || bac || mode || univ || domaine);
 
+  const prive = bac || mode || univ ? 0 : chercherPrive(q, domaine).reduce((n, e) => n + e.filieres.length, 0);
+
   return (
     <>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="card space-y-4 p-4 md:p-6">
@@ -71,6 +74,15 @@ function Results({ majors }: { majors: MajorSummary[] }) {
       </div>
 
       {found.length === 0 && <p className="py-8 text-muted">Essaie un mot plus court ou retire un filtre.</p>}
+      {!!prive && (
+        <div className="row mb-3 flex items-center gap-4 bg-soft shadow-none">
+          <Building2 className="h-7 w-7 shrink-0 text-accent-text" aria-hidden="true" />
+          <Link to={`/ecoles-privees?${new URLSearchParams({ ...(q && { q }), ...(domaine && { domaine }) })}`} className="cover grow font-semibold">
+            {plural(prive, 'filière')} aussi dans les écoles privées
+          </Link>
+          <Go />
+        </div>
+      )}
       <ul className="rows">
         {found.slice(0, visible).map((m) => <MajorRow key={m.slug} major={m} />)}
       </ul>

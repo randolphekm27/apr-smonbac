@@ -1,6 +1,7 @@
+import { TriangleAlert } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import { Idea, IDEAS } from '../content/ideas';
-import { Filters, Load, NotFound, PageHead, RichText, SaveButton, Select, ShareButton } from '../components/ui';
+import { Filters, Load, NotFound, PageHead, RichText, SaveButton, Select, ShareButton, Tabs } from '../components/ui';
 import { matches, plural, useAsync } from '../lib/data';
 import { BESOINS, Besoin, Domaine, DOMAINES, Etape, ETAPES, loadProject, loadProjects, NewProject, Project, submitProject } from '../lib/projects';
 import { Link, setQuery, urls, useLocation, useTitle } from '../lib/router';
@@ -35,16 +36,8 @@ export function IdeaTile({ idea }: { idea: Idea }) {
   );
 }
 
-function Tabs({ current }: { current: 'projets' | 'idees' }) {
-  const tab = 'flex min-h-12 items-center rounded-full px-2.5 text-[0.9375rem] font-semibold whitespace-nowrap min-[23rem]:px-4 sm:px-5 sm:text-base transition-colors hover:bg-soft aria-[current=page]:bg-accent aria-[current=page]:text-white';
-  return (
-    <nav aria-label="Projets et idées" className="mb-6">
-      <ul className="inline-flex gap-1 rounded-full bg-surface p-1.5 shadow-(--shadow)">
-        <li><Link to="/projets" className={tab} aria-current={current === 'projets' ? 'page' : undefined}>Projets partagés</Link></li>
-        <li><Link to="/projets/idees" className={tab} aria-current={current === 'idees' ? 'page' : undefined}>Idées à lancer</Link></li>
-      </ul>
-    </nav>
-  );
+function ProjectTabs({ current }: { current: 'projets' | 'idees' }) {
+  return <Tabs label="Projets et idées" items={[{ to: '/projets', label: 'Projets partagés', current: current === 'projets' }, { to: '/projets/idees', label: 'Idées à lancer', current: current === 'idees' }]} />;
 }
 
 export function Projets() {
@@ -54,11 +47,11 @@ export function Projets() {
   const [q, domaine, etape, besoin] = ['q', 'domaine', 'etape', 'besoin'].map((k) => query.get(k) || '');
   return (
     <>
-      <PageHead title="Montre ce que tu construis" intro="Des élèves et des étudiants présentent leurs projets, trouvent des équipiers et reçoivent des avis.">
+      <PageHead title="Montre ce que tu construis" intro="Présente ton projet et trouve des équipiers.">
         <Link to="/projets/partager" className="btn btn-full mt-7">Partager un projet</Link>
       </PageHead>
       <div className="wrap">
-        <Tabs current="projets" />
+        <ProjectTabs current="projets" />
         <Load state={state} what="les projets">
           {(projects) => {
             if (!projects.length) {
@@ -121,9 +114,9 @@ export function Idees() {
   }, []);
   return (
     <>
-      <PageHead title="Des idées à lancer" intro="Elles sont libres : prends-en une, adapte-la à ton quartier, puis partage ton avancée." />
+      <PageHead title="Des idées à lancer" intro="Prends-en une et lance-toi." />
       <div className="wrap">
-        <Tabs current="idees" />
+        <ProjectTabs current="idees" />
         <div className="mb-8 max-w-sm">
           <Select label="Domaine" all="Tous les domaines" value={domaine} onChange={(v) => setQuery({ domaine: v })} options={entries(DOMAINES)} />
         </div>
@@ -303,7 +296,7 @@ export function PartagerProjet() {
 
   return (
     <>
-      <PageHead title="Partage ton projet" intro="Une idée, un prototype ou un projet terminé : tout compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
+      <PageHead title="Partage ton projet" intro="Même une simple idée compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
       <form className="wrap" noValidate onSubmit={submit}>
         <div className="mx-auto max-w-3xl">
           <fieldset className="card space-y-6 p-5 md:p-10">
@@ -351,7 +344,7 @@ export function PartagerProjet() {
 }
 
 function FieldError({ id, text }: { id: string; text?: string }) {
-  return text ? <p id={id} className="mt-1.5 font-semibold"><span aria-hidden="true">⚠ </span>{text}</p> : null;
+  return text ? <p id={id} className="mt-1.5 font-semibold"><TriangleAlert className="mr-1.5 inline h-5 w-5 align-text-bottom" aria-hidden="true" />{text}</p> : null;
 }
 
 function Choices<K extends string>({ legend, name, id, options, selected, onPick, multiple, optional, error }: {

@@ -10,7 +10,7 @@ export default function Concours() {
   const state = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead title="Filières sur concours" intro="Certaines écoles publiques recrutent sur concours plutôt que par classement du bac. Les voici, avec leurs places boursières." />
+      <PageHead title="Filières sur concours" intro="Pour ces filières, tu passes des épreuves pour entrer." />
       <div className="wrap">
         <Notice title="Où trouver les dates ?">
           Elles changent chaque année. Tu choisis tes filières sur <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, puis tu t’inscris au concours auprès de l’établissement ou sur e-Services Bénin.
