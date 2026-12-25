@@ -10,7 +10,7 @@ const entries = <K extends string>(o: Record<K, string>) => Object.entries(o) as
 
 export function ProjectTile({ project: p }: { project: Project }) {
   return (
-    <article className="tile flex flex-col p-5 md:p-6">
+    <article className="card flex flex-col p-6">
       <p className="flex flex-wrap items-center gap-2 text-[0.9375rem]">
         <span className={`chip ${p.etape === 'realise' ? 'chip-full' : ''}`}>{ETAPES[p.etape]}</span>
         <span className="text-muted">{DOMAINES[p.domaine]}</span>
@@ -27,19 +27,19 @@ export function ProjectTile({ project: p }: { project: Project }) {
 
 export function IdeaTile({ idea }: { idea: Idea }) {
   return (
-    <article className="tile flex flex-col p-5 md:p-6">
-      <p className="text-[0.9375rem] text-muted">{DOMAINES[idea.domaine]}</p>
-      <h3 className="mt-3 text-xl"><Link to={`/projets/idees#${idea.slug}`} className="cover">{idea.titre}</Link></h3>
+    <article className="card flex flex-col p-6">
+      <p><span className="chip">{DOMAINES[idea.domaine]}</span></p>
+      <h3 className="mt-4 text-xl"><Link to={`/projets/idees#${idea.slug}`} className="cover">{idea.titre}</Link></h3>
       <p className="mt-2 text-muted">{idea.probleme}</p>
     </article>
   );
 }
 
 function Tabs({ current }: { current: 'projets' | 'idees' }) {
-  const tab = 'flex min-h-12 items-center border-b-2 border-transparent text-lg text-muted hover:text-fg aria-[current=page]:border-accent-text aria-[current=page]:font-semibold aria-[current=page]:text-fg';
+  const tab = 'flex min-h-12 items-center rounded-full px-2.5 text-[0.9375rem] font-semibold whitespace-nowrap min-[23rem]:px-4 sm:px-5 sm:text-base transition-colors hover:bg-soft aria-[current=page]:bg-accent aria-[current=page]:text-white';
   return (
-    <nav aria-label="Projets et idées" className="mb-8 border-b">
-      <ul className="flex gap-8">
+    <nav aria-label="Projets et idées" className="mb-6">
+      <ul className="inline-flex gap-1 rounded-full bg-surface p-1.5 shadow-(--shadow)">
         <li><Link to="/projets" className={tab} aria-current={current === 'projets' ? 'page' : undefined}>Projets partagés</Link></li>
         <li><Link to="/projets/idees" className={tab} aria-current={current === 'idees' ? 'page' : undefined}>Idées à lancer</Link></li>
       </ul>
@@ -63,7 +63,7 @@ export function Projets() {
           {(projects) => {
             if (!projects.length) {
               return (
-                <div className="border p-6 md:p-8">
+                <div className="card p-6 md:p-10">
                   <h2 className="text-2xl">Sois le premier à te lancer</h2>
                   <p className="mt-2 mb-6 max-w-xl text-muted">Aucun projet n’est encore publié. Une simple idée suffit pour commencer.</p>
                   <div className="flex flex-wrap gap-3">
@@ -78,7 +78,7 @@ export function Projets() {
               (!domaine || p.domaine === domaine) && (!etape || p.etape === etape) && (!besoin || p.besoins.includes(besoin as Besoin)));
             return (
               <>
-                <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-4">
+                <form role="search" onSubmit={(e) => e.preventDefault()} className="card space-y-4 p-4 md:p-6">
                   <label className="block">
                     <span className="mb-1.5 block text-[0.9375rem] font-semibold">Recherche</span>
                     <input type="search" className="field" value={q} onChange={(e) => setQuery({ q: e.target.value })} />
@@ -90,12 +90,12 @@ export function Projets() {
                   </Filters>
                 </form>
                 <div className="my-6 flex min-h-11 flex-wrap items-center justify-between gap-3">
-                  <p role="status" className="font-semibold">{found.length ? plural(found.length, 'projet') : 'Aucun projet ne correspond'}</p>
+                  <p role="status" className="font-display text-xl font-bold">{found.length ? plural(found.length, 'projet') : 'Aucun projet ne correspond'}</p>
                   {(q || domaine || etape || besoin) && <button type="button" className="link min-h-11" onClick={() => setQuery({ q: '', domaine: '', etape: '', besoin: '' })}>Effacer les filtres</button>}
                 </div>
                 <h2 className="sr-only">Liste des projets</h2>
-                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {found.map((p) => <div key={p.id} className="grid border"><ProjectTile project={p} /></div>)}
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {found.map((p) => <ProjectTile key={p.id} project={p} />)}
                 </div>
               </>
             );
@@ -127,15 +127,15 @@ export function Idees() {
         <div className="mb-8 max-w-sm">
           <Select label="Domaine" all="Tous les domaines" value={domaine} onChange={(v) => setQuery({ domaine: v })} options={entries(DOMAINES)} />
         </div>
-        <div className="border-t border-edge">
+        <div className="rows">
           {list.map((idea) => (
-            <details key={idea.slug} id={idea.slug} className="border-b">
-              <summary className="grid gap-x-8 gap-y-1 py-5 hover:bg-raise md:grid-cols-[1fr_16rem_auto] md:items-center md:px-3">
+            <details key={idea.slug} id={idea.slug} className="card overflow-hidden">
+              <summary className="grid gap-x-8 gap-y-1 p-5 md:grid-cols-[1fr_16rem_auto] md:items-center md:px-8">
                 <h2 className="text-xl">{idea.titre}</h2>
                 <span className="text-[0.9375rem] text-muted">{DOMAINES[idea.domaine]}</span>
                 <span className="link text-[0.9375rem] md:w-14 md:text-right"><span className="when-closed">Ouvrir</span><span className="when-open">Fermer</span></span>
               </summary>
-              <div className="grid gap-8 pb-9 md:px-3 lg:grid-cols-2">
+              <div className="grid gap-8 px-5 pb-7 md:px-8 md:pb-9 lg:grid-cols-2">
                 <div>
                   <h3 className="mb-1">Le problème</h3><p className="text-muted">{idea.probleme}</p>
                   <h3 className="mt-5 mb-1">L’idée</h3><p className="text-muted">{idea.idee}</p>
@@ -143,7 +143,7 @@ export function Idees() {
                 </div>
                 <div>
                   <h3 className="mb-2">Les trois premiers pas</h3>
-                  <ol className="border-t">{idea.premiersPas.map((p, i) => <li key={i} className="flex gap-4 border-b py-3"><span className="text-muted">{i + 1}</span>{p}</li>)}</ol>
+                  <ol className="grid gap-2">{idea.premiersPas.map((p, i) => <li key={i} className="flex items-center gap-4 rounded-2xl bg-bg p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent font-display font-bold text-white">{i + 1}</span>{p}</li>)}</ol>
                   <Link to={`/projets/partager?idee=${idea.slug}`} className="btn btn-full mt-6">Je me lance avec cette idée</Link>
                 </div>
               </div>
@@ -187,14 +187,14 @@ export function Projet({ id }: { id: string }) {
           <ShareButton title={p.titre} />
         </div>
       </PageHead>
-      <div className="wrap grid gap-10 border-t pt-10 lg:grid-cols-[1fr_22rem] lg:gap-16">
-        <div>
+      <div className="wrap grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+        <div className="card p-6 md:p-10">
           <h2 className="mb-5">Le projet</h2>
           <RichText text={p.description} />
         </div>
-        <div>
-          <dl className="border-t">
-            {facts.filter(([, v]) => v).map(([label, v]) => <div key={label} className="border-b py-3"><dt className="text-[0.9375rem] text-muted">{label}</dt><dd className="font-semibold">{v}</dd></div>)}
+        <div className="card p-6 md:p-8">
+          <dl className="space-y-4">
+            {facts.filter(([, v]) => v).map(([label, v]) => <div key={label} ><dt className="text-[0.9375rem] text-muted">{label}</dt><dd className="font-semibold">{v}</dd></div>)}
           </dl>
           <p className="mt-5 text-[0.9375rem] text-muted">N’envoie jamais d’argent à quelqu’un que tu n’as pas rencontré, et choisis un lieu public pour un premier rendez-vous.</p>
         </div>
@@ -305,8 +305,8 @@ export function PartagerProjet() {
     <>
       <PageHead title="Partage ton projet" intro="Une idée, un prototype ou un projet terminé : tout compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
       <form className="wrap" noValidate onSubmit={submit}>
-        <div className="max-w-2xl">
-          <fieldset className="space-y-6 border-t pt-8">
+        <div className="mx-auto max-w-3xl">
+          <fieldset className="card space-y-6 p-5 md:p-10">
             <legend className="sr-only">Le projet</legend>
             <h2>Le projet</h2>
             {text('titre', 'Nom du projet', { max: 90 })}
@@ -326,7 +326,7 @@ export function PartagerProjet() {
               onPick={(v) => set('besoins', form.besoins.includes(v) ? form.besoins.filter((b) => b !== v) : [...form.besoins, v])} />
           </fieldset>
 
-          <fieldset className="mt-12 space-y-6 border-t pt-8">
+          <fieldset className="card mt-4 space-y-6 p-5 md:p-10">
             <legend className="sr-only">Toi</legend>
             <h2>Toi</h2>
             {text('auteur_nom', 'Prénom ou pseudo', { max: 60, autoComplete: 'given-name' })}
@@ -337,7 +337,7 @@ export function PartagerProjet() {
           </fieldset>
 
           {status === 'failed' && (
-            <div role="alert" className="mt-8 border-2 border-fg p-5">
+            <div role="alert" className="mt-6 rounded-3xl border-2 border-corail bg-surface p-5">
               <p className="font-semibold">L’envoi n’a pas marché.</p>
               <p className="text-muted">Ton texte est gardé sur cet appareil. Vérifie ta connexion et réessaie.</p>
             </div>
@@ -362,7 +362,7 @@ function Choices<K extends string>({ legend, name, id, options, selected, onPick
       <legend className="mb-2 font-semibold">{legend}{optional && <span className="font-normal text-muted"> (facultatif)</span>}</legend>
       <div className="flex flex-wrap gap-2.5">
         {options.map(([v, label], i) => (
-          <label key={v} className="btn cursor-pointer font-normal has-checked:border-accent has-checked:bg-accent has-checked:font-semibold has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-fg">
+          <label key={v} className="btn cursor-pointer font-normal has-checked:bg-accent has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-text">
             <input id={i === 0 ? id : undefined} type={multiple ? 'checkbox' : 'radio'} name={name} className="sr-only" checked={selected.includes(v)} onChange={() => onPick(v)} />
             {label}
           </label>

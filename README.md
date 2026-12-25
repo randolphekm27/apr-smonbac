@@ -1,4 +1,4 @@
-# Tremplin
+# PostBac Bénin
 
 Site d'orientation et de partage de projets pour les élèves et étudiants du Bénin.
 React, Vite, Tailwind CSS et Supabase.

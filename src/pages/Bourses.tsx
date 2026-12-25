@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { OFFICIAL_PORTAL } from '../brand';
 import { MoreLink, Notice, PageHead, Section } from '../components/ui';
 import { useTitle } from '../lib/router';
@@ -26,10 +27,10 @@ export default function Bourses() {
     <>
       <PageHead title="Bourses et aides aux études" intro="Au Bénin, les bourses publiques sont attribuées par classement national après le bac, filière par filière. Il n’y a pas de dossier séparé à déposer." />
       <div className="wrap">
-        <div className="cells mb-14 md:grid-cols-3">
-          {REGIMES.map((r) => (
-            <div key={r.title} className="tile p-6">
-              <h2 className="text-2xl">{r.title}</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {REGIMES.map((r, i) => (
+            <div key={r.title} className="card p-6 md:p-8">
+              <h2 className={`tone tone-${['emeraude', 'safran', 'corail'][i]} -mx-2 -mt-2 inline-block rounded-full px-5 py-2 text-2xl md:-mx-3`}>{r.title}</h2>
               <p className="mt-4 text-muted">Qui l’obtient</p><p>{r.who}</p>
               <p className="mt-4 text-muted">Ce que tu paies</p><p>{r.pays}</p>
             </div>
@@ -37,25 +38,25 @@ export default function Bourses() {
         </div>
 
         <Section title="Comment ça se passe" action={<MoreLink to="/filieres">Voir les quotas par filière</MoreLink>}>
-          <ol className="max-w-3xl border-t">
-            {ETAPES.map((e, i) => <li key={i} className="flex gap-5 border-b py-4"><span className="w-5 shrink-0 text-muted">{i + 1}</span><span>{e}</span></li>)}
+          <ol className="grid gap-4 md:grid-cols-3">
+            {ETAPES.map((e, i) => <li key={i} className="card p-6"><span className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-accent font-display text-lg font-bold text-white">{i + 1}</span>{e}</li>)}
           </ol>
-          <div className="mt-6 max-w-3xl">
+          <div className="mt-4">
             <Notice title="Changer de filière fait perdre la bourse">
-              D’après le guide officiel, tout changement de filière après le classement entraîne la perte de la bourse ou de l’aide/FPP. Les dates d’ouverture sont annoncées sur <a className="link text-fg" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>.
+              D’après le guide officiel, tout changement de filière après le classement entraîne la perte de la bourse ou de l’aide/FPP. Les dates d’ouverture sont annoncées sur <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>.
             </Notice>
           </div>
         </Section>
 
         <Section title="Papiers à préparer">
           <p className="mb-4 max-w-2xl text-muted">La liste exacte est à confirmer avec l’université, mais ces pièces sont presque toujours demandées.</p>
-          <ul className="grid border-t sm:grid-cols-2 sm:gap-x-10">{PIECES.map((p) => <li key={p} className="border-b py-3">{p}</li>)}</ul>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{PIECES.map((p) => <li key={p} className="card flex items-center gap-3 p-4"><Check className="h-6 w-6 shrink-0 rounded-full bg-soft p-1 text-accent-text" strokeWidth={3} aria-hidden="true" />{p}</li>)}</ul>
         </Section>
 
         <Section title="Étudier à l’étranger">
           <p className="mb-4 max-w-2xl text-muted">Le Bénin a des accords de coopération avec plusieurs pays. Les places et les conditions changent chaque année.</p>
-          <dl className="max-w-3xl border-t">
-            {COOPERATION.map(([pays, detail]) => <div key={pays} className="grid gap-x-6 border-b py-3 sm:grid-cols-[13rem_1fr]"><dt className="font-semibold">{pays}</dt><dd className="text-muted">{detail}</dd></div>)}
+          <dl className="grid gap-4 md:grid-cols-3">
+            {COOPERATION.map(([pays, detail]) => <div key={pays} className="card p-6"><dt className="font-display text-xl font-bold">{pays}</dt><dd className="text-muted">{detail}</dd></div>)}
           </dl>
           <p className="mt-6 max-w-2xl">Pour les modalités à jour, contacte la Direction des Bourses et Aides Universitaires (DBAU) du MESRS ou l’ambassade du pays.</p>
         </Section>

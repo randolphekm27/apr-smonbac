@@ -45,7 +45,7 @@ export default function App() {
   const { path } = useLocation();
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-fg focus:px-4 focus:py-3 focus:font-semibold focus:text-bg">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-fg focus:px-4 focus:py-3 focus:font-semibold focus:text-bg">
         Aller au contenu
       </a>
       <Header />

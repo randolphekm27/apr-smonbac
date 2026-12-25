@@ -1,10 +1,10 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import { MajorRow } from '../components/cards';
 import { Contacts } from '../components/Contacts';
 import { Load, NotFound, PageHead, Photo, RichText, Section } from '../components/ui';
 import { loadSchool, plural, useAsync } from '../lib/data';
-import { getDomainImage } from '../lib/domainImages';
-import { Link, urls, useTitle } from '../lib/router';
+import { urls, useTitle } from '../lib/router';
 
 export default function Ecole({ slug }: { slug: string }) {
   const state = useAsync(() => loadSchool(slug), [slug]);
@@ -20,27 +20,17 @@ export default function Ecole({ slug }: { slug: string }) {
         title={s.nom}
         intro={s.description}
         crumbs={[{ label: 'Universités', to: '/orientation/universites' }, ...(university ? [{ label: university.nom, to: urls.university(university.slug) }] : [])]}
-      />
+      >
+        {university?.ville && <p className="chip mt-6 min-h-10 px-4"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />Université basée à {university.ville}</p>}
+      </PageHead>
       <div className="wrap">
-        <Photo src={s.photo_couverture_url || getDomainImage(s.theme_color)} sizes="(min-width: 1184px) 70rem, 100vw" className="mb-12 h-44 w-full md:h-64" />
+        <Photo src={s.photo_couverture_url} sizes="(min-width: 1184px) 70rem, 100vw" className="h-44 w-full rounded-[2rem] md:h-72" />
         <Section title={majors.length ? plural(majors.length, 'filière') : 'Filières'}>
           {majors.length ? (
-            <ul className="border-t">
-              {majors.map((m) => (
-                <li key={m.slug} className="row grid items-center gap-x-6 gap-y-2 py-4 md:grid-cols-[1fr_auto_1.25rem] md:px-3">
-                  <h3><Link to={urls.major(m.slug)} className="cover">{m.nom}</Link></h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {m.duree_etudes && <li className="chip">{m.duree_etudes}</li>}
-                    {m.mode_entree && <li className="chip">{m.mode_entree}</li>}
-                    {!!m.bourse && <li className="chip">{plural(m.bourse, 'bourse')}</li>}
-                  </ul>
-                  <ArrowRight className="hidden h-5 w-5 text-muted md:block" aria-hidden="true" />
-                </li>
-              ))}
-            </ul>
+            <ul className="rows">{majors.map((m) => <MajorRow key={m.slug} major={m} as="h3" />)}</ul>
           ) : <p className="text-muted">Les filières de cette école ne sont pas encore renseignées.</p>}
         </Section>
-        {s.histoire && <Section title="Histoire"><RichText text={s.histoire} /></Section>}
+        {s.histoire && <Section title="Histoire"><div className="card p-6 md:p-10"><RichText text={s.histoire} /></div></Section>}
         <Section title="Contact"><Contacts address={s.contact_adresse} phone={s.contact_telephone} email={s.contact_email} /></Section>
       </div>
     </>
