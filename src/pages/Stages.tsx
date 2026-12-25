@@ -34,28 +34,28 @@ export default function Stages() {
   return (
     <>
       <div className="no-print">
-        <PageHead title="Stages et premier CV" intro="Où demander un stage, comment te présenter, et un CV prêt à imprimer en quelques minutes." />
+        <PageHead title="Stages et premier CV" intro="Où chercher un stage, et un CV prêt à imprimer." />
         <div className="wrap">
           <Section title="Où chercher">
-            <dl className="border-t">
-              {PISTES.map(([t, d]) => <div key={t} className="grid gap-x-10 gap-y-1 border-b py-5 md:grid-cols-[1fr_2fr]"><dt className="text-lg font-semibold">{t}</dt><dd className="text-muted">{d}</dd></div>)}
+            <dl className="grid gap-4 md:grid-cols-2">
+              {PISTES.map(([t, d]) => <div key={t} className="card p-6 md:p-8"><dt className="font-display text-xl font-bold">{t}</dt><dd className="mt-2 text-muted">{d}</dd></div>)}
             </dl>
           </Section>
           <Section title="Avant d’envoyer ton dossier">
-            <div className="cells sm:grid-cols-2 lg:grid-cols-4">
-              {CONSEILS.map(([t, d]) => <div key={t} className="tile p-5"><h3>{t}</h3><p className="mt-2 text-muted">{d}</p></div>)}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {CONSEILS.map(([t, d]) => <div key={t} className="rounded-[1.75rem] bg-soft p-6"><h3>{t}</h3><p className="mt-2">{d}</p></div>)}
             </div>
           </Section>
         </div>
       </div>
 
       <section className="wrap" id="cv">
-        <div className="no-print border-t pt-10 pb-6 md:pt-14">
+        <div className="no-print pt-8 pb-6 md:pt-12">
           <h2>Crée ton CV</h2>
-          <p className="mt-3 max-w-2xl text-muted">Remplis ce que tu as : les parties vides n’apparaissent pas. Rien n’est envoyé ni enregistré.</p>
+          <p className="mt-3 max-w-2xl text-muted">Remplis ce que tu as. Rien n’est envoyé.</p>
         </div>
         <div className="grid items-start gap-10 lg:grid-cols-2 print:block">
-          <form className="no-print space-y-5" onSubmit={(e) => { e.preventDefault(); window.print(); }}>
+          <form className="card no-print space-y-5 p-5 md:p-8" onSubmit={(e) => { e.preventDefault(); window.print(); }}>
             {CHAMPS.map((c) => {
               const props = {
                 className: 'field', value: cv[c.key] || '', placeholder: c.placeholder,
@@ -74,7 +74,7 @@ export default function Stages() {
             {!ready && <p className="text-[0.9375rem] text-muted">Indique au moins ton nom et la formation visée.</p>}
           </form>
 
-          <div aria-label="Aperçu du CV" role="region" className="min-h-[34rem] border bg-white p-7 text-black md:p-10 lg:sticky lg:top-24 print:min-h-0 print:border-0 print:p-0">
+          <div aria-label="Aperçu du CV" role="region" className="min-h-[34rem] rounded-[1.75rem] bg-white p-7 text-black shadow-(--shadow-up) md:p-10 lg:sticky lg:top-24 print:shadow-none print:min-h-0 print:border-0 print:p-0">
             <p className="text-3xl leading-tight font-semibold">{cv.nom || 'Ton nom'}</p>
             <p className="mt-1 text-lg">{cv.titre || 'Formation ou poste visé'}</p>
             {cv.contact && <p className="mt-2 text-[0.9375rem]">{cv.contact}</p>}

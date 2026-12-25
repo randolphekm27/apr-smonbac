@@ -16,22 +16,22 @@ export default function Selection() {
       <PageHead title="Ma sélection" intro="Les filières et projets que tu enregistres restent sur cet appareil, sans compte." />
       <div className="wrap">
         {!saved.length && (
-          <div className="border p-6 md:p-8">
-            <p className="font-semibold">Rien d’enregistré pour l’instant.</p>
+          <div className="card p-6 md:p-10">
+            <p className="font-display text-2xl font-bold">Rien d’enregistré pour l’instant.</p>
             <p className="mt-1 mb-6 text-muted">Ouvre une filière ou un projet et appuie sur « Enregistrer » pour le retrouver ici.</p>
             <Link to="/filieres" className="btn btn-full">Parcourir les filières</Link>
           </div>
         )}
         {groups.map((g) => (
           <Section key={g.title} title={g.title}>
-            <ul className="border-t">
+            <ul className="rows">
               {g.items.map((s) => (
-                <li key={s.id} className="flex items-center gap-4 border-b py-3">
+                <li key={s.id} className="row flex items-center gap-4">
                   <div className="min-w-0 grow">
                     <h3><Link to={g.url(s.id)} className="inline-block py-1 hover:underline">{s.title}</Link></h3>
                     <p className="text-[0.9375rem] text-muted">{s.detail}</p>
                   </div>
-                  <button type="button" aria-label={`Retirer ${s.title}`} onClick={() => toggleSaved(s)} className="flex h-11 w-11 shrink-0 items-center justify-center border border-line hover:border-fg"><X className="h-5 w-5" /></button>
+                  <button type="button" aria-label={`Retirer ${s.title}`} onClick={() => toggleSaved(s)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft hover:bg-accent hover:text-white"><X className="h-5 w-5" /></button>
                 </li>
               ))}
             </ul>

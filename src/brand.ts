@@ -1,10 +1,10 @@
 // Identité du site. Pour changer de nom, modifie uniquement ce fichier :
 // l'en-tête, le pied de page, les titres d'onglet et index.html le lisent ici.
 export const BRAND = {
-  name: 'Tremplin',
-  tagline: 'Choisis ta voie, lance ton projet',
+  name: 'Après le bac',
+  tagline: 'Trouve ton école, ta filière, ton métier',
   description:
-    "Filières, universités, concours, bourses et stages au Bénin, plus un espace pour partager tes projets et trouver des idées à lancer.",
+    "Les universités, écoles et filières du Bénin : ce qu’on y apprend, comment y entrer et les métiers possibles.",
 };
 
 // Portail officiel du ministère : ce n'est PAS notre site.

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { Major, School, University } from '../types';
+import { DomaineEtude, domaineDe } from './domaines';
+import { normalize } from './text';
 
 export type Async<T> = { status: 'loading' | 'error' | 'ready'; data?: T; retry: () => void };
 
@@ -36,11 +38,12 @@ const one = <T,>(rel: T | T[] | null | undefined): T | undefined => (Array.isArr
 
 export type MajorSummary = Pick<Major, 'slug' | 'nom' | 'mode_entree' | 'duree_etudes' | 'bourse' | 'aide_fpp'> & {
   bacs: string[];
+  domaine: DomaineEtude;
   school?: Pick<School, 'slug' | 'nom'>;
   university?: Pick<University, 'slug' | 'nom'>;
 };
 
-// ~213 lignes légères : chargées une fois, puis filtrées sur l'appareil.
+// ~214 lignes légères : chargées une fois, puis filtrées sur l'appareil.
 export const loadMajors = once(async (): Promise<MajorSummary[]> => {
   const { data, error } = await supabase
     .from('filieres')
@@ -56,6 +59,7 @@ export const loadMajors = once(async (): Promise<MajorSummary[]> => {
       duree_etudes: row.duree_etudes,
       bourse: row.bourse,
       aide_fpp: row.aide_fpp,
+      domaine: domaineDe(row.nom),
       bacs: bacGroups(Array.isArray(row.bac_recommande) ? row.bac_recommande : []),
       school: school && { slug: school.slug, nom: school.nom },
       university: one<any>(school?.universites),
@@ -105,18 +109,18 @@ export async function loadUniversity(slug: string): Promise<{ university: Univer
 export async function loadSchool(slug: string) {
   const { data, error } = await supabase
     .from('ecoles')
-    .select('*, filieres(slug, nom, duree_etudes, mode_entree, bourse), universites(nom, slug)')
+    .select('*, filieres(slug, nom, duree_etudes, mode_entree, bourse), universites(nom, slug, ville)')
     .eq('slug', slug)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return { school: data as SchoolRow, university: one<{ nom: string; slug: string }>(data.universites) };
+  return { school: data as SchoolRow, university: one<{ nom: string; slug: string; ville?: string | null }>(data.universites) };
 }
 
 export async function loadMajor(slug: string) {
   const { data, error } = await supabase
     .from('filieres')
-    .select('*, ecoles(slug, nom, theme_color, universites(nom, slug))')
+    .select('*, ecoles(slug, nom, theme_color, ville, universites(nom, slug, ville))')
     .eq('slug', slug)
     .maybeSingle();
   if (error) throw error;
@@ -124,14 +128,10 @@ export async function loadMajor(slug: string) {
   const school = one<any>(data.ecoles);
   return {
     major: data as Major,
-    school: school as Pick<School, 'slug' | 'nom' | 'theme_color'> | undefined,
-    university: one<{ nom: string; slug: string }>(school?.universites),
+    school: school as Pick<School, 'slug' | 'nom' | 'theme_color'> & { ville?: string | null } | undefined,
+    university: one<{ nom: string; slug: string; ville?: string | null }>(school?.universites),
   };
 }
-
-// « medecine » doit trouver « Médecine »
-export const normalize = (text: string) =>
-  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').toLowerCase().trim();
 
 export function matches(query: string, ...fields: (string | null | undefined)[]) {
   const haystack = normalize(fields.filter(Boolean).join(' '));

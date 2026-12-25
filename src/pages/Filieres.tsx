@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
-import { Filters, Load, PageHead, Select } from '../components/ui';
+import { Building2, Search } from 'lucide-react';
+import { MajorRow } from '../components/cards';
+import { Filters, Go, Load, PageHead, Select } from '../components/ui';
+import { chercherPrive } from './EcolesPrivees';
 import { BACS, loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
-import { Link, setQuery, urls, useLocation, useTitle } from '../lib/router';
+import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
+import { Link, setQuery, useLocation, useTitle } from '../lib/router';
 
 const PAGE = 30;
 
@@ -11,7 +14,7 @@ export default function Filieres() {
   const majors = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead title="Trouve ta filière" intro="Cherche par nom, école ou université, puis affine avec ta série de bac." />
+      <PageHead title="Trouve ta filière" intro="Tape un mot, ou choisis un domaine." />
       <div className="wrap pb-10"><Load state={majors} what="les filières">{(data) => <Results majors={data} />}</Load></div>
     </>
   );
@@ -19,9 +22,9 @@ export default function Filieres() {
 
 function Results({ majors }: { majors: MajorSummary[] }) {
   const { query } = useLocation();
-  const [q, bac, mode, univ] = ['q', 'bac', 'entree', 'universite'].map((k) => query.get(k) || '');
+  const [q, bac, mode, univ, domaine] = ['q', 'bac', 'entree', 'universite', 'domaine'].map((k) => query.get(k) || '');
   const [visible, setVisible] = useState(PAGE);
-  useEffect(() => setVisible(PAGE), [q, bac, mode, univ]);
+  useEffect(() => setVisible(PAGE), [q, bac, mode, univ, domaine]);
 
   const options = useMemo(() => {
     const sort = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'fr')).map((v) => [v, v] as [string, string]);
@@ -35,16 +38,19 @@ function Results({ majors }: { majors: MajorSummary[] }) {
 
   const found = majors.filter(
     (m) =>
-      (!q.trim() || matches(q, m.nom, m.school?.nom, m.university?.nom)) &&
+      (!q.trim() || matches(q, m.nom, m.school?.nom, m.university?.nom, m.university?.slug)) &&
       (!bac || m.bacs.includes(bac)) &&
       (!mode || m.mode_entree === mode) &&
+      (!domaine || m.domaine === domaine) &&
       (!univ || m.university?.slug === univ),
   );
-  const filtered = !!(q || bac || mode || univ);
+  const filtered = !!(q || bac || mode || univ || domaine);
+
+  const prive = bac || mode || univ ? 0 : chercherPrive(q, domaine).reduce((n, e) => n + e.filieres.length, 0);
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="space-y-4">
+      <form role="search" onSubmit={(e) => e.preventDefault()} className="card space-y-4 p-4 md:p-6">
         <label className="block">
           <span className="mb-1.5 block text-[0.9375rem] font-semibold">Recherche</span>
           <span className="relative block">
@@ -52,35 +58,33 @@ function Results({ majors }: { majors: MajorSummary[] }) {
             <input type="search" className="field pl-12" placeholder="Informatique, droit, EPAC…" value={q} onChange={(e) => setQuery({ q: e.target.value })} />
           </span>
         </label>
-        <Filters active={[bac, mode, univ].filter(Boolean).length} className="md:grid-cols-3">
+        <Filters active={[bac, mode, univ, domaine].filter(Boolean).length} className="md:grid-cols-2 lg:grid-cols-4">
+        <Select label="Domaine" all="Tous les domaines" value={domaine} onChange={(v) => setQuery({ domaine: v })} options={(Object.keys(DOMAINES_ETUDE) as DomaineEtude[]).map((d) => [d, DOMAINES_ETUDE[d].label])} />
         <Select label="Série de bac" all="Toutes les séries" value={bac} onChange={(v) => setQuery({ bac: v })} options={options.bacs} />
         <Select label="Mode d’entrée" all="Classement et concours" value={mode} onChange={(v) => setQuery({ entree: v })} options={options.modes} />
         <Select label="Université" all="Toutes les universités" value={univ} onChange={(v) => setQuery({ universite: v })} options={options.universities} />
         </Filters>
       </form>
 
-      <div className="mt-8 flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-edge pb-3">
-        <p role="status" className="font-semibold">{found.length ? plural(found.length, 'filière') : 'Aucune filière trouvée'}</p>
+      <div className="mt-6 mb-2 flex min-h-12 flex-wrap items-center justify-between gap-3">
+        <p role="status" className="font-display text-xl font-bold">{found.length ? plural(found.length, 'filière') : 'Aucune filière trouvée'}</p>
         {filtered && (
-          <button type="button" className="link min-h-11" onClick={() => setQuery({ q: '', bac: '', entree: '', universite: '' })}>Effacer les filtres</button>
+          <button type="button" className="link min-h-11" onClick={() => setQuery({ q: '', bac: '', entree: '', universite: '', domaine: '' })}>Effacer les filtres</button>
         )}
       </div>
 
       {found.length === 0 && <p className="py-8 text-muted">Essaie un mot plus court ou retire un filtre.</p>}
-      <ul>
-        {found.slice(0, visible).map((m) => (
-          <li key={m.slug} className="row grid items-center gap-x-6 gap-y-2 py-4 md:grid-cols-[1fr_auto_1.25rem] md:px-3">
-            <div className="min-w-0">
-              <h2 className="text-lg leading-snug tracking-normal"><Link to={urls.major(m.slug)} className="cover">{m.nom}</Link></h2>
-              <p className="mt-0.5 text-[0.9375rem] text-muted">{[m.school?.nom, m.university?.nom].filter(Boolean).join(', ')}</p>
-            </div>
-            <ul className="flex flex-wrap gap-2 md:justify-end">
-              {m.mode_entree && <li className="chip">{m.mode_entree}</li>}
-              {!!m.bourse && <li className="chip">{plural(m.bourse, 'bourse')}</li>}
-            </ul>
-            <ArrowRight className="hidden h-5 w-5 text-muted md:block" aria-hidden="true" />
-          </li>
-        ))}
+      {!!prive && (
+        <div className="row mb-3 flex items-center gap-4 bg-soft shadow-none">
+          <Building2 className="h-7 w-7 shrink-0 text-accent-text" aria-hidden="true" />
+          <Link to={`/ecoles-privees?${new URLSearchParams({ ...(q && { q }), ...(domaine && { domaine }) })}`} className="cover grow font-semibold">
+            {plural(prive, 'filière')} aussi dans les écoles privées
+          </Link>
+          <Go />
+        </div>
+      )}
+      <ul className="rows">
+        {found.slice(0, visible).map((m) => <MajorRow key={m.slug} major={m} />)}
       </ul>
       {found.length > visible && (
         <button type="button" className="btn mt-8 w-full" onClick={() => setVisible((n) => n + PAGE)}>
