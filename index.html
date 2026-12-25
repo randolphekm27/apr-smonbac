@@ -2,31 +2,31 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Après Mon Bac — Orientation d'excellence au Bénin</title>
-    
-    <!-- Meta tags SEO de base -->
-    <meta name="description" content="Après Mon Bac est la plateforme d'orientation de référence au Bénin. Découvrez les universités, filières d'avenir, opportunités de bourses et concours d'État pour réussir votre parcours post-bac." />
-    <meta name="keywords" content="Après Mon Bac, orientation Benin, universités Benin, filières d'avenir, bourses d'études, concours d'État Benin, Sèmè City, UAC" />
-    <meta name="author" content="Ministère de l'Enseignement Supérieur et de la Recherche Scientifique (MESRS) Bénin" />
-    
-    <!-- Balises Open Graph pour les réseaux sociaux (Facebook, LinkedIn, etc.) -->
-    <meta property="og:title" content="Après Mon Bac — Plateforme d'Orientation Universitaire d'Excellence au Bénin" />
-    <meta property="og:description" content="Explorez les universités, filières d'avenir, opportunités de bourses et de concours d'État pour guider votre transition universitaire." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://apresmonbac.bj" />
-    <meta property="og:image" content="/og-preview.png" />
-    <meta property="og:site_name" content="Après Mon Bac" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>__BRAND_NAME__ — __BRAND_TAGLINE__</title>
+    <meta name="description" content="__BRAND_DESCRIPTION__" />
+    <meta name="theme-color" content="#dde7df" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Après Mon Bac — Plateforme d'Orientation Universitaire d'Excellence au Bénin" />
-    <meta name="twitter:description" content="Découvrez les universités, filières d'avenir, bourses et concours au Bénin." />
-    <meta name="twitter:image" content="/og-preview.png" />
+    <meta property="og:title" content="__BRAND_NAME__ — __BRAND_TAGLINE__" />
+    <meta property="og:description" content="__BRAND_DESCRIPTION__" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_BJ" />
+    <meta property="og:site_name" content="__BRAND_NAME__" />
+    <meta name="twitter:card" content="summary" />
+
+    <script>
+      // Appliqué avant l'affichage pour éviter un flash de la mauvaise couleur.
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#16241f';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
