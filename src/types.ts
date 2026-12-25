@@ -105,26 +105,3 @@ export interface Major {
   genre_dominant: string | null;
 }
 
-export interface Testimonial {
-  name: string;
-  avatar: string;
-  role: string;
-  quote: string;
-}
-
-export interface Concours {
-  id: string;
-  title: string;
-  shortTitle: string;
-  type: 'sciences' | 'lettres' | 'administration';
-  institution: string;
-  status: string;
-  statusColor: string;
-  dateLimite: string;
-  places: string;
-  location: string;
-  badge: string;
-  description: string;
-  conditions: string[];
-  epreuves: string[];
-}
