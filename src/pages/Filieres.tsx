@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { Filters, Load, PageHead, Select } from '../components/ui';
-import { loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
+import { BACS, loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
 import { Link, setQuery, urls, useLocation, useTitle } from '../lib/router';
 
 const PAGE = 30;
@@ -27,7 +27,7 @@ function Results({ majors }: { majors: MajorSummary[] }) {
     const sort = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'fr')).map((v) => [v, v] as [string, string]);
     const universities = new Map(majors.filter((m) => m.university).map((m) => [m.university!.slug, m.university!.nom]));
     return {
-      bacs: sort(majors.flatMap((m) => m.bacs)),
+      bacs: BACS.filter((b) => majors.some((m) => m.bacs.includes(b))).map((b) => [b, b] as [string, string]),
       modes: sort(majors.flatMap((m) => (m.mode_entree ? [m.mode_entree] : []))),
       universities: [...universities].sort((a, b) => a[1].localeCompare(b[1], 'fr')),
     };

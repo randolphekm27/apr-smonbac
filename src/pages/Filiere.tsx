@@ -22,6 +22,7 @@ export default function Filiere({ slug }: { slug: string }) {
   if (state.status !== 'ready') return <div className="wrap py-14"><Load state={state} what="cette filière">{() => null}</Load></div>;
   if (!state.data) return <NotFound what="Cette filière" to="/filieres" label="Voir toutes les filières" />;
   const { major: m, school, university } = state.data;
+  const photo = m.photo_couverture_url || getDomainImage(school?.theme_color);
   const has = (list?: unknown[] | null): list is unknown[] => !!list?.length;
 
   const sections = [
@@ -67,13 +68,13 @@ export default function Filiere({ slug }: { slug: string }) {
       </nav>
 
       <div className="wrap">
-        <section id="presentation" className="grid gap-10 py-10 md:py-12 lg:grid-cols-[1fr_20rem]">
+        <section id="presentation" className={`grid gap-10 py-10 md:py-12 ${photo ? 'lg:grid-cols-[1fr_20rem]' : ''}`}>
           <div>
             <h2 className="mb-5">Présentation</h2>
             {m.description ? <RichText text={m.description} /> : <Pending>Description en cours de rédaction.</Pending>}
             {m.objectifs_pedagogiques && <Block title="Objectifs"><RichText text={m.objectifs_pedagogiques} /></Block>}
           </div>
-          <Photo src={m.photo_couverture_url || getDomainImage(school?.theme_color)} sizes="(min-width: 1024px) 20rem, 100vw" className="aspect-[3/2] w-full self-start lg:aspect-[4/5]" />
+          <Photo src={photo} sizes="(min-width: 1024px) 20rem, 100vw" className="aspect-[3/2] w-full self-start lg:aspect-[4/5]" />
         </section>
 
         <section id="admission" className={section}>

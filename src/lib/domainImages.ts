@@ -13,7 +13,7 @@ const DOMAIN_IMAGES: Record<ThemeColor, string> = {
   red: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80', // sport / communication
 };
 
-export function getDomainImage(themeColor?: string | null): string {
-  const key = (themeColor as ThemeColor) in DOMAIN_IMAGES ? (themeColor as ThemeColor) : 'blue';
-  return DOMAIN_IMAGES[key];
+export function getDomainImage(themeColor?: string | null): string | null {
+  // Sans domaine connu, pas d'image : mieux vaut rien qu'une photo hors sujet.
+  return DOMAIN_IMAGES[themeColor as ThemeColor] ?? null;
 }

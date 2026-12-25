@@ -14,7 +14,7 @@ export default function Universites() {
           {(list) => (
             <ul className="border-t">
               {list.map((u) => (
-                <li key={u.id} className="row grid gap-5 py-6 sm:grid-cols-[14rem_1fr] md:gap-8 md:px-3">
+                <li key={u.id} className={`row grid gap-5 py-6 md:gap-8 md:px-3 ${u.banner_url || u.logo_url ? 'sm:grid-cols-[14rem_1fr]' : ''}`}>
                   <Photo src={u.banner_url || u.logo_url} sizes="(min-width: 640px) 14rem, 100vw" className="aspect-[3/2] w-full" />
                   <div>
                     <h2 className="text-2xl"><Link to={urls.university(u.slug)} className="cover">{u.nom}</Link></h2>

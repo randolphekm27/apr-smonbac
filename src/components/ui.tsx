@@ -111,7 +111,8 @@ function srcSet(src: string) {
 export function Photo({ src, sizes, className = '' }: { src?: string | null; sizes: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
-  if (!src || failed) {
+  if (!src) return null;
+  if (failed) {
     return (
       <div aria-hidden="true" className={`flex items-center justify-center bg-raise text-edge ${className}`}>
         <ImageIcon className="h-8 w-8" strokeWidth={1} />

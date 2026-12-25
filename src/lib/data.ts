@@ -56,12 +56,29 @@ export const loadMajors = once(async (): Promise<MajorSummary[]> => {
       duree_etudes: row.duree_etudes,
       bourse: row.bourse,
       aide_fpp: row.aide_fpp,
-      bacs: Array.isArray(row.bac_recommande) ? row.bac_recommande : [],
+      bacs: bacGroups(Array.isArray(row.bac_recommande) ? row.bac_recommande : []),
       school: school && { slug: school.slug, nom: school.nom },
       university: one<any>(school?.universites),
     };
   });
 });
+
+const SERIES = ['A1', 'A2', 'B', 'C', 'D', 'E', 'EA', 'F1', 'F2', 'F3', 'F4', 'G1', 'G2', 'G3'];
+export const BACS = [...SERIES, 'DEAT (agricole)', 'DT et autres bacs techniques'];
+
+// Le guide écrit les séries de dizaines de façons (« DEAT/PV », « G(1) », « toutes séries confondues »…).
+// On les ramène à une liste courte pour le filtre ; la fiche garde le texte d'origine.
+export function bacGroups(raw: string[]): string[] {
+  const groups = raw.flatMap((value) => {
+    const v = normalize(value).toUpperCase().replace(/[()]/g, '');
+    if (v.includes('TOUTES SERIES')) return BACS;
+    if (SERIES.includes(v)) return [v];
+    if (/^[AFG]$/.test(v)) return SERIES.filter((s) => s.startsWith(v) && s.length === 2);
+    if (/DEAT|AQUACULTURE|EQUIPEMENT RURAL|^AER$/.test(v)) return [BACS[SERIES.length]];
+    return [BACS[SERIES.length + 1]];
+  });
+  return [...new Set(groups)];
+}
 
 export const loadUniversities = once(async (): Promise<University[]> => {
   const { data, error } = await supabase.from('universites').select('*').order('nom');

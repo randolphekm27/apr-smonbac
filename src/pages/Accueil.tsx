@@ -77,9 +77,9 @@ export default function Accueil() {
 
         {!!universities.data?.length && (
           <Section title="Où étudier" action={<MoreLink to="/orientation/universites">Toutes les universités</MoreLink>}>
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
               {universities.data.slice(0, 4).map((u) => (
-                <li key={u.id} className="relative">
+                <li key={u.id} className="relative border-t border-edge pt-3 pb-3">
                   <Photo src={u.banner_url || u.logo_url} sizes="(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full" />
                   <h3 className="py-3"><Link to={urls.university(u.slug)} className="cover hover:underline">{u.nom}</Link></h3>
                 </li>
