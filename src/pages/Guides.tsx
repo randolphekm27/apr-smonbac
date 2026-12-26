@@ -8,7 +8,7 @@ export default function Guides() {
   useTitle('Guides');
   return (
     <>
-      <PageHead title="Comprendre l’orientation" intro="Des réponses courtes à tes questions." />
+      <PageHead domaine="humaines" title="Comprendre l’orientation" intro="Des réponses courtes à tes questions." />
       <div className="wrap">
         <div className="rows">
           {GUIDES.map((g) => (

@@ -13,7 +13,7 @@ export default function Selection() {
   ].filter((g) => g.items.length);
   return (
     <>
-      <PageHead title="Ma sélection" intro="Les filières et projets que tu enregistres restent sur cet appareil, sans compte." />
+      <PageHead domaine="agriculture" title="Ma sélection" intro="Les filières et projets que tu enregistres restent sur cet appareil, sans compte." />
       <div className="wrap">
         {!saved.length && (
           <div className="card p-6 md:p-10">

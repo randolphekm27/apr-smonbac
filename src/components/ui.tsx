@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Bookmark, Check, ChevronDown, Image as ImageIcon, Info, Share2, type LucideIcon, SlidersHorizontal } from 'lucide-react';
 import { Async } from '../lib/data';
-import { Forme, Mosaique } from './Motif';
-import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
+import { DOMAINE_FOND, Objet } from './Dessins';
+import { DomaineEtude } from '../lib/domaines';
 import { Link } from '../lib/router';
 import { Saved, toggleSaved, useSaved } from '../lib/storage';
 
@@ -15,55 +15,52 @@ export function Mark({ className = 'h-7 w-7' }: { className?: string }) {
   );
 }
 
+// Le dessin du domaine, sur sa couleur
 export function DomainIcon({ domaine, className = 'h-12 w-12' }: { domaine: DomaineEtude; className?: string }) {
-  const { icon: Icon, tone } = DOMAINES_ETUDE[domaine];
   return (
-    <span aria-hidden="true" className={`tone tone-${tone} flex shrink-0 items-center justify-center rounded-2xl ${className}`}>
-      <Icon className="h-1/2 w-1/2" strokeWidth={2.2} />
+    <span aria-hidden="true" style={{ background: DOMAINE_FOND[domaine].fond }} className={`block shrink-0 overflow-hidden rounded-2xl p-[0.35rem] ${className}`}>
+      <Objet domaine={domaine} className="h-full w-full" />
     </span>
   );
 }
 
 export function Go() {
-  return (
-    <span aria-hidden="true" className="go flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-soft text-accent-text">
-      <ArrowRight className="h-5 w-5" />
-    </span>
-  );
+  return <ArrowRight aria-hidden="true" className="go h-6 w-6 shrink-0 text-accent-text" strokeWidth={2.5} />;
 }
 
 export type Crumb = { label: string; to: string };
 
-export function PageHead({ title, intro, crumbs, icon, forme, children }: {
-  title: string; intro?: React.ReactNode; crumbs?: Crumb[]; icon?: React.ReactNode; forme?: Forme; children?: React.ReactNode;
+// Haut de page : une bande de couleur et un grand dessin. Un domaine donne sa couleur et son objet.
+export function PageHead({ title, intro, crumbs, domaine, image, fond, encre, children }: {
+  title: string; intro?: React.ReactNode; crumbs?: Crumb[]; domaine?: DomaineEtude; image?: React.ReactNode; fond?: string; encre?: string; children?: React.ReactNode;
 }) {
+  const teinte = domaine ? DOMAINE_FOND[domaine] : { fond: fond || '#3a45f0', texte: encre || '#fff' };
+  const clair = teinte.texte === '#fff';
   return (
-    <div className="wrap pt-3 pb-8 md:pb-10">
-      <header className="panel flex flex-col lg:min-h-60 lg:flex-row">
-        <div className="grow px-6 pt-8 pb-7 md:px-14 md:py-12 lg:self-center">
+    <header className="bande mb-10 md:mb-14" style={{ '--fond': teinte.fond, '--encre': teinte.texte, '--fond-texte': clair ? '#14173f' : '#fff' } as React.CSSProperties}>
+      <div className="wrap flex flex-col md:min-h-88 md:flex-row md:items-center md:gap-10">
+        <div className="min-w-0 grow pt-8 pb-4 md:py-14">
           {crumbs && (
-            <nav aria-label="Fil d’Ariane" className="mb-4 text-[0.9375rem]">
+            <nav aria-label="Fil d’Ariane" className="mb-3 text-base">
               <ol className="flex flex-wrap items-center gap-x-2">
                 {crumbs.map((c, i) => (
                   <li key={c.to} className="flex items-center gap-2">
                     {i > 0 && <span aria-hidden="true">/</span>}
-                    <Link to={c.to} className="inline-block py-1.5 underline-offset-4 hover:underline">{c.label}</Link>
+                    <Link to={c.to} className="inline-block py-1.5 underline underline-offset-4 hover:decoration-2">{c.label}</Link>
                   </li>
                 ))}
               </ol>
             </nav>
           )}
-          {icon && <div className="mb-5">{icon}</div>}
           <h1 className="max-w-3xl">{title}</h1>
-          {intro && <div className="mt-4 max-w-2xl text-lg">{intro}</div>}
+          {intro && <div className="mt-5 max-w-2xl text-xl leading-snug">{intro}</div>}
           {children}
         </div>
-        <Mosaique seed={title} forme={forme} cols={8} rows={1} className="w-full lg:hidden" />
-        <div className="relative hidden w-80 shrink-0 overflow-hidden lg:block">
-          <Mosaique seed={title} forme={forme} cols={4} rows={14} className="absolute inset-x-0 top-0 w-80" />
+        <div className="monte flex h-44 shrink-0 justify-end self-end md:h-88 md:w-88">
+          {domaine ? <Objet domaine={domaine} className="-mb-6 h-50 w-50 self-end md:-mb-8 md:h-88 md:w-88" /> : image}
         </div>
-      </header>
-    </div>
+      </div>
+    </header>
   );
 }
 
@@ -71,8 +68,8 @@ export function Section({ title, id, action, children }: {
   title: string; id?: string; action?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="py-8 md:py-12">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+    <section id={id} className="py-9 md:py-14">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <h2>{title}</h2>
         {action}
       </div>
@@ -104,13 +101,14 @@ export function Notice({ title, children }: { title?: string; children: React.Re
 // Bandeau d'appel vers le partage de projets
 export function ProjectBanner({ children }: { children: React.ReactNode }) {
   return (
-    <div className="panel my-8 flex flex-col md:flex-row">
-      <div className="flex grow flex-col items-start justify-center gap-5 p-7 md:p-10">
-        <p className="max-w-xl font-display text-xl leading-snug font-semibold md:text-2xl">{children}</p>
-        <Link to="/projets/partager" className="btn btn-full shrink-0">Partager un projet</Link>
+    <div className="bande my-10 rounded-[2rem]" style={{ '--fond': '#f5a800', '--encre': '#14173f', '--fond-texte': '#fff' } as React.CSSProperties}>
+      <div className="flex flex-col md:flex-row md:items-center">
+        <div className="flex grow flex-col items-start gap-6 p-7 pb-2 md:p-12">
+          <p className="max-w-xl font-display text-3xl leading-tight font-extrabold tracking-tight md:text-4xl">{children}</p>
+          <Link to="/projets/partager" className="btn">Partager un projet</Link>
+        </div>
+        <Objet domaine="ingenierie" className="-mb-3 h-44 shrink-0 self-end md:mr-12 md:h-72" />
       </div>
-      <Mosaique seed="projets" cols={8} rows={1} className="w-full md:hidden" />
-      <Mosaique seed="projets" cols={4} rows={2} className="hidden h-48 shrink-0 self-end md:block" />
     </div>
   );
 }
@@ -119,7 +117,7 @@ export function ProjectBanner({ children }: { children: React.ReactNode }) {
 export function Tabs({ label, items }: { label: string; items: { to: string; label: string; current: boolean }[] }) {
   return (
     <nav aria-label={label} className="mb-6">
-      <ul className="inline-flex max-w-full gap-1 rounded-full bg-surface p-1.5 shadow-(--shadow)">
+      <ul className="inline-flex max-w-full gap-1 rounded-full bg-surface p-1.5">
         {items.map((i) => (
           <li key={i.to}>
             <Link to={i.to} aria-current={i.current ? 'page' : undefined} className="flex min-h-12 items-center rounded-full px-2.5 text-[0.875rem] font-semibold whitespace-nowrap transition-colors hover:bg-soft aria-[current=page]:bg-accent aria-[current=page]:text-white min-[23rem]:px-4 sm:px-5 sm:text-base">
@@ -231,12 +229,11 @@ export function Facts({ items }: { items: [string, React.ReactNode, LucideIcon][
   const known = items.filter(([, value]) => value !== null && value !== undefined && value !== '');
   if (!known.length) return null;
   return (
-    <dl className={`grid grid-cols-2 gap-3 md:gap-4 ${known.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+    <dl className={`grid grid-cols-2 gap-x-6 gap-y-7 ${known.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
       {known.map(([label, value, Icon]) => (
-        <div key={label} className="card p-4 last:odd:col-span-2 md:p-6 lg:last:odd:col-span-1">
-          <Icon className="mb-3 h-6 w-6 text-accent-text" strokeWidth={2.2} aria-hidden="true" />
-          <dt className="text-[0.9375rem] text-muted">{label}</dt>
-          <dd className="mt-1 font-display text-xl leading-snug font-bold md:text-2xl">{value}</dd>
+        <div key={label}>
+          <dt className="flex items-center gap-2 text-muted"><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{label}</dt>
+          <dd className="mt-1 font-display text-2xl leading-tight font-extrabold tracking-tight md:text-3xl">{value}</dd>
         </div>
       ))}
     </dl>

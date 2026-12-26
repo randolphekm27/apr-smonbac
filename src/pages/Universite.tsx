@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2, CalendarDays, GraduationCap, Landmark, MapPin } from 'lucide-react';
+import { Carte, villesDe } from '../components/Dessins';
 import { Contacts } from '../components/Contacts';
 import { Facts, Go, Load, NotFound, PageHead, Photo, RichText, Section } from '../components/ui';
 import { loadUniversity, plural, useAsync } from '../lib/data';
@@ -14,7 +15,7 @@ export default function Universite({ slug }: { slug: string }) {
 
   return (
     <>
-      <PageHead title={u.nom} intro={u.description} crumbs={[{ label: 'Universités', to: '/orientation/universites' }]} />
+      <PageHead title={u.nom} intro={u.description} crumbs={[{ label: 'Universités', to: '/orientation/universites' }]} image={<Carte villes={villesDe(u.ville)} point="#f2552c" className="h-full md:my-4 md:h-80" />} />
       <div className="wrap">
         <Photo src={u.banner_url || u.logo_url} sizes="(min-width: 1184px) 70rem, 100vw" className="mb-4 h-52 w-full rounded-[2rem] md:h-80" />
         <Facts items={[['Création', u.annee_creation, CalendarDays], ['Ville', u.ville, MapPin], ['Statut', u.statut, Landmark], ['Écoles et instituts', schools.length || null, GraduationCap], ['Campus', u.stats_campuses !== u.ville && u.stats_campuses, Building2]]} />
@@ -23,7 +24,7 @@ export default function Universite({ slug }: { slug: string }) {
           {schools.length ? (
             <ul className="grid gap-4 md:grid-cols-2">
               {schools.map((s) => (
-                <li key={s.id} className="card flex flex-col p-6">
+                <li key={s.id} className="card flex flex-col p-6 md:p-7">
                   <div className="mb-5">
                     <h3><Link to={urls.school(u.slug, s.slug)} className="cover">{s.nom}</Link></h3>
                     {s.description && <p className="mt-1 line-clamp-3 text-muted">{s.description}</p>}

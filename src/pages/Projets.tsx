@@ -47,7 +47,7 @@ export function Projets() {
   const [q, domaine, etape, besoin] = ['q', 'domaine', 'etape', 'besoin'].map((k) => query.get(k) || '');
   return (
     <>
-      <PageHead title="Montre ce que tu construis" intro="Présente ton projet et trouve des équipiers.">
+      <PageHead domaine="ingenierie" title="Montre ce que tu construis" intro="Présente ton projet et trouve des équipiers.">
         <Link to="/projets/partager" className="btn btn-full mt-7">Partager un projet</Link>
       </PageHead>
       <div className="wrap">
@@ -114,7 +114,7 @@ export function Idees() {
   }, []);
   return (
     <>
-      <PageHead title="Des idées à lancer" intro="Prends-en une et lance-toi." />
+      <PageHead domaine="sciences" title="Des idées à lancer" intro="Prends-en une et lance-toi." />
       <div className="wrap">
         <ProjectTabs current="idees" />
         <div className="mb-8 max-w-sm">
@@ -174,7 +174,7 @@ export function Projet({ id }: { id: string }) {
   ];
   return (
     <>
-      <PageHead title={p.titre} intro={p.resume} crumbs={[{ label: 'Projets', to: '/projets' }]}>
+      <PageHead domaine="ingenierie" title={p.titre} intro={p.resume} crumbs={[{ label: 'Projets', to: '/projets' }]}>
         <div className="mt-7 flex flex-wrap gap-3">
           <SaveButton item={{ kind: 'projet', id: p.id, title: p.titre, detail: `Par ${p.auteur_nom}` }} />
           <ShareButton title={p.titre} />
@@ -296,7 +296,7 @@ export function PartagerProjet() {
 
   return (
     <>
-      <PageHead title="Partage ton projet" intro="Même une simple idée compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
+      <PageHead domaine="langues" title="Partage ton projet" intro="Même une simple idée compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
       <form className="wrap" noValidate onSubmit={submit}>
         <div className="mx-auto max-w-3xl">
           <fieldset className="card space-y-6 p-5 md:p-10">

@@ -9,12 +9,19 @@ import { Link, setQuery, useLocation, useTitle } from '../lib/router';
 
 const PAGE = 30;
 
+// La couleur et le dessin suivent le domaine choisi
+function Tete() {
+  const domaine = useLocation().query.get('domaine') as DomaineEtude;
+  const connu = !!domaine && domaine in DOMAINES_ETUDE;
+  return <PageHead domaine={connu ? domaine : 'langues'} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : 'Tape un mot, ou choisis un domaine.'} />;
+}
+
 export default function Filieres() {
   useTitle('Filières');
   const majors = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead title="Trouve ta filière" intro="Tape un mot, ou choisis un domaine." />
+      <Tete />
       <div className="wrap pb-10"><Load state={majors} what="les filières">{(data) => <Results majors={data} />}</Load></div>
     </>
   );
@@ -75,7 +82,7 @@ function Results({ majors }: { majors: MajorSummary[] }) {
 
       {found.length === 0 && <p className="py-8 text-muted">Essaie un mot plus court ou retire un filtre.</p>}
       {!!prive && (
-        <div className="row mb-3 flex items-center gap-4 bg-soft shadow-none">
+        <div className="card mb-4 flex items-center gap-4 p-5">
           <Building2 className="h-7 w-7 shrink-0 text-accent-text" aria-hidden="true" />
           <Link to={`/ecoles-privees?${new URLSearchParams({ ...(q && { q }), ...(domaine && { domaine }) })}`} className="cover grow font-semibold">
             {plural(prive, 'filière')} aussi dans les écoles privées

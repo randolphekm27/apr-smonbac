@@ -36,7 +36,7 @@ export default function EcolesPrivees() {
 
   return (
     <>
-      <PageHead title="Écoles privées" intro="Toutes les écoles privées du guide officiel et leurs filières." />
+      <PageHead domaine="sciences" title="Écoles privées" intro="Toutes les écoles privées du guide officiel et leurs filières." />
       <div className="wrap pb-10">
         <EcoleTabs current="privees" />
         <form role="search" onSubmit={(e) => e.preventDefault()} className="card space-y-4 p-4 md:p-6">
@@ -74,7 +74,7 @@ export default function EcolesPrivees() {
                   <ul className="grid gap-2 px-4 pb-5 md:grid-cols-2 md:px-7 md:pb-7">
                     {e.filieres.map(([nom, diplome, agree], i) => (
                       <li key={i} className="flex items-center gap-3 rounded-2xl bg-bg p-3">
-                        <DomainIcon domaine={domaineDe(nom)} className="h-10 w-10" />
+                        <DomainIcon domaine={domaineDe(nom)} className="h-12 w-12" />
                         <div className="min-w-0 grow">
                           <p className="leading-snug font-semibold">{nom}</p>
                           <p className="text-[0.875rem] text-muted">{DIPLOMES[diplome]}</p>
