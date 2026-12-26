@@ -34,7 +34,7 @@ export default function Stages() {
   return (
     <>
       <div className="no-print">
-        <PageHead title="Stages et premier CV" intro="Où chercher un stage, et un CV prêt à imprimer." />
+        <PageHead domaine="numerique" title="Stages et premier CV" intro="Où chercher un stage, et un CV prêt à imprimer." />
         <div className="wrap">
           <Section title="Où chercher">
             <dl className="grid gap-4 md:grid-cols-2">

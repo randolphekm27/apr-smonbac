@@ -1,7 +1,6 @@
 import React from 'react';
-import { Award, Briefcase, Clock, DoorOpen, GraduationCap, HandCoins, MapPin, School as SchoolIcon, TrendingUp, UserRoundCheck } from 'lucide-react';
-import { Carreau, FORME_DOMAINE } from '../components/Motif';
-import { DomainIcon, Facts, Load, NotFound, PageHead, Photo, ProjectBanner, RichText, SaveButton, ShareButton } from '../components/ui';
+import { Award, Clock, DoorOpen, GraduationCap, HandCoins, MapPin, School as SchoolIcon, TrendingUp } from 'lucide-react';
+import { Facts, Load, NotFound, PageHead, Photo, ProjectBanner, RichText, SaveButton, ShareButton } from '../components/ui';
 import { loadMajor, useAsync } from '../lib/data';
 import { parseDebouches } from '../lib/debouches';
 import { domaineDe, sigleUniversite } from '../lib/domaines';
@@ -16,7 +15,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 const List = ({ items }: { items: string[] }) => (
   <ul className="flex flex-wrap gap-2">{items.map((v, i) => <li key={i} className="chip">{v}</li>)}</ul>
 );
-const Card = ({ children }: { children: React.ReactNode }) => <div className="card p-6 md:p-10">{children}</div>;
+const Card = ({ children }: { children: React.ReactNode }) => <div className="max-w-4xl">{children}</div>;
 const Pending = ({ children }: { children: React.ReactNode }) => <p className="max-w-2xl text-muted">{children}</p>;
 
 export default function Filiere({ slug }: { slug: string }) {
@@ -41,11 +40,10 @@ export default function Filiere({ slug }: { slug: string }) {
     <>
       <PageHead
         title={m.nom}
-        forme={FORME_DOMAINE[domaineDe(m.nom)]}
-        icon={<DomainIcon domaine={domaineDe(m.nom)} className="h-16 w-16 shadow-lg" />}
+        domaine={domaineDe(m.nom)}
         crumbs={[{ label: 'Filières', to: '/filieres' }, ...(university ? [{ label: sigleUniversite(university.slug), to: urls.university(university.slug) }] : [])]}
       >
-        <ul className="mt-6 space-y-2 text-lg">
+        <ul className="mt-6 space-y-2 text-xl">
           {school && (
             <li className="flex items-start gap-2.5">
               <SchoolIcon className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -60,20 +58,20 @@ export default function Filiere({ slug }: { slug: string }) {
         </div>
       </PageHead>
 
-      <div className="wrap -mt-5 md:-mt-6">
+      <div className="wrap">
         <Facts items={[
           ['Mode d’entrée', m.mode_entree, DoorOpen],
           ['Durée', m.duree_etudes, Clock],
           ['Places boursières', m.bourse?.toLocaleString('fr-FR'), Award],
           ['Places aide/FPP', m.aide_fpp?.toLocaleString('fr-FR'), HandCoins],
         ]} />
-        <p className="mt-3 text-[0.9375rem] text-muted">Quotas du Guide d’information universitaire 2025-2026.</p>
+        <p className="mt-4 text-base text-muted">Quotas du Guide d’information universitaire 2025-2026.</p>
       </div>
 
-      <nav aria-label="Dans cette page" className="wrap sticky top-18 z-20 mt-6">
-        <ul className="noscroll flex max-w-max gap-1 overflow-x-auto rounded-full bg-surface p-1.5 shadow-(--shadow-up)">
+      <nav aria-label="Dans cette page" className="sticky top-18 z-20 mt-8 bg-bg">
+        <ul className="wrap noscroll flex gap-4 md:gap-7 overflow-x-auto">
           {sections.map((s) => (
-            <li key={s.id}><a href={`#${s.id}`} className="flex min-h-11 items-center rounded-full px-4 font-semibold whitespace-nowrap transition-colors hover:bg-accent hover:text-white focus-visible:outline-offset-[-3px]">{s.label}</a></li>
+            <li key={s.id}><a href={`#${s.id}`} className="flex min-h-13 items-center font-bold whitespace-nowrap decoration-accent decoration-[3px] underline-offset-[0.45em] hover:underline focus-visible:outline-offset-[-3px]">{s.label}</a></li>
           ))}
         </ul>
       </nav>
@@ -81,7 +79,7 @@ export default function Filiere({ slug }: { slug: string }) {
       <div className="wrap">
         <section id="presentation" className="pt-10">
           <h2 className="mb-5">Présentation</h2>
-          <div className={m.photo_couverture_url || d?.pourQui ? 'grid gap-4 lg:grid-cols-[1fr_23rem]' : ''}>
+          <div className={m.photo_couverture_url || d?.pourQui ? 'grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16' : ''}>
             <Card>
               {m.description ? <RichText text={m.description} fold={2} /> : <Pending>Description en cours de rédaction.</Pending>}
               {m.objectifs_pedagogiques && <Block title="Objectifs"><RichText text={m.objectifs_pedagogiques} /></Block>}
@@ -89,36 +87,34 @@ export default function Filiere({ slug }: { slug: string }) {
             <div className="flex flex-col gap-4 empty:hidden">
               <Photo src={m.photo_couverture_url} sizes="(min-width: 1024px) 23rem, 100vw" className="h-60 w-full rounded-[1.75rem]" />
               {d?.pourQui && (
-                <div className="tone tone-indigo relative isolate grow overflow-hidden rounded-[1.75rem] p-6 md:p-8">
-                  <Carreau forme={FORME_DOMAINE[domaineDe(m.nom)]} className="absolute -top-3 -right-3 -z-10 h-28 opacity-25" />
-                  <UserRoundCheck className="mb-4 h-8 w-8" aria-hidden="true" />
-                  <h3 className="text-2xl">Pour qui ?</h3><p className="mt-3 text-lg">{d.pourQui}</p>
+                <div>
+                  <h3 className="text-accent-text">Pour qui ?</h3>
+                  <p className="mt-2 font-display text-2xl leading-snug font-bold tracking-tight md:text-3xl md:leading-snug">{d.pourQui}</p>
                 </div>
               )}
             </div>
           </div>
         </section>
 
-        <section id="debouches" className="pt-12">
+        <section id="debouches" className="pt-16">
           <h2 className="mb-5">Ce que tu peux devenir</h2>
           {!d && <Pending>Débouchés en cours de rédaction.</Pending>}
           {d && (
             <>
               {d.secteur && (
-                <div className="tone tone-safran flex gap-5 rounded-[1.75rem] p-6 md:items-center md:p-8">
-                  <TrendingUp className="h-9 w-9 shrink-0" strokeWidth={2.4} aria-hidden="true" />
-                  <div><h3>Le secteur qui recrute le plus</h3><p className="mt-1 text-lg">{d.secteur}</p></div>
+                <div className="tone tone-safran rounded-[1.75rem] p-6 md:p-10">
+                  <h3>Le secteur qui recrute le plus</h3><p className="mt-2 max-w-4xl font-display text-2xl leading-snug font-bold md:text-3xl md:leading-snug">{d.secteur}</p>
                 </div>
               )}
               {has(d.intro) && <div className="mt-4"><Card><RichText text={d.intro.join('\n')} /></Card></div>}
               {has(d.metiers) && (
-                <ul className={`mt-4 grid gap-4 md:grid-cols-2 ${[2, 4].includes(d.metiers.length) ? '' : 'lg:grid-cols-3'}`}>
-                  {d.metiers.map((x, i) => <li key={i} className="card p-6"><Briefcase className="mb-4 h-6 w-6 text-accent-text" strokeWidth={2.2} aria-hidden="true" /><h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></li>)}
+                <ul className="mt-10 grid gap-9">
+                  {d.metiers.map((x, i) => <li key={i} className="grid gap-x-12 gap-y-1 md:grid-cols-[1fr_1.5fr]"><h3 className="text-2xl font-extrabold tracking-tight text-accent-text md:text-3xl md:leading-tight">{x.titre}</h3><RichText text={x.texte} /></li>)}
                 </ul>
               )}
               {has(d.suite) && (
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  {d.suite.map((x, i) => <div key={i} className="rounded-[1.75rem] bg-soft p-6 md:p-8">{/^poursuivre/i.test(x.titre) ? <GraduationCap className="mb-4 h-7 w-7 text-accent-text" aria-hidden="true" /> : <TrendingUp className="mb-4 h-7 w-7 text-accent-text" aria-hidden="true" />}<h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></div>)}
+                <div className="mt-12 grid gap-4 md:grid-cols-2">
+                  {d.suite.map((x, i) => <div key={i} className="card p-6 md:p-8">{/^poursuivre/i.test(x.titre) ? <GraduationCap className="mb-4 h-7 w-7 text-accent-text" aria-hidden="true" /> : <TrendingUp className="mb-4 h-7 w-7 text-accent-text" aria-hidden="true" />}<h3 className="mb-2">{x.titre}</h3><RichText text={x.texte} /></div>)}
                 </div>
               )}
             </>
@@ -141,7 +137,7 @@ export default function Filiere({ slug }: { slug: string }) {
           )}
         </section>
 
-        <section id="admission" className="pt-12">
+        <section id="admission" className="pt-16">
           <h2 className="mb-5">Comment y entrer</h2>
           <Card>
             {m.conditions_admission
@@ -155,7 +151,7 @@ export default function Filiere({ slug }: { slug: string }) {
           </Card>
         </section>
 
-        <section id="programme" className="pt-12">
+        <section id="programme" className="pt-16">
           <h2 className="mb-5">Ce que tu vas apprendre</h2>
           <Card>
             {m.programme_resume

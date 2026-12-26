@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
+import { Carte, villesDe } from '../components/Dessins';
 import { MajorRow } from '../components/cards';
 import { Contacts } from '../components/Contacts';
 import { Load, NotFound, PageHead, Photo, RichText, Section } from '../components/ui';
@@ -19,9 +20,10 @@ export default function Ecole({ slug }: { slug: string }) {
       <PageHead
         title={s.nom}
         intro={s.description}
+        image={<Carte villes={villesDe(university?.ville)} point="#f2552c" className="h-full md:my-4 md:h-80" />}
         crumbs={[{ label: 'Universités', to: '/orientation/universites' }, ...(university ? [{ label: university.nom, to: urls.university(university.slug) }] : [])]}
       >
-        {university?.ville && <p className="chip mt-6 min-h-10 px-4"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />Université basée à {university.ville}</p>}
+        {university?.ville && <p className="mt-6 flex items-center gap-2 text-xl font-semibold"><MapPin className="h-6 w-6 shrink-0" aria-hidden="true" />Université basée à {university.ville}</p>}
       </PageHead>
       <div className="wrap">
         <Photo src={s.photo_couverture_url} sizes="(min-width: 1184px) 70rem, 100vw" className="h-44 w-full rounded-[2rem] md:h-72" />

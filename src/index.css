@@ -1,5 +1,5 @@
-/* Lexend : police dessinée pour faciliter la lecture */
-@import "@fontsource-variable/lexend";
+/* Atkinson Hyperlegible : dessinée avec le Braille Institute pour que chaque lettre se reconnaisse */
+@import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "tailwindcss";
 
 /* Palette Zaide, accent « Indigo électrique ».
@@ -15,15 +15,13 @@
   --accent-deep: #2a33c4;
   --accent-text: #323cd8;
 
-  --bg: #f1f2ff;
-  --surface: #ffffff;
-  --soft: #e2e4ff;
+  --bg: #ffffff;
+  --surface: #f0f1fd;
+  --soft: #dfe1ff;
   --fg: var(--nuit);
   --muted: #4d5278;
   --edge: #777ca8;
-  --shadow: 0 1px 2px rgb(20 23 63 / .05), 0 10px 28px -12px rgb(20 23 63 / .16);
-  --shadow-up: 0 2px 4px rgb(20 23 63 / .06), 0 22px 40px -16px rgb(42 51 196 / .38);
-  color-scheme: light;
+    color-scheme: light;
 }
 /* Version sombre facultative : bleu nuit, jamais noir */
 :root[data-theme="dark"] {
@@ -35,14 +33,12 @@
   --muted: #bfc3ea;
   --edge: #8a8fca;
   --nuit: #0e1033;
-  --shadow: none;
-  --shadow-up: 0 18px 36px -14px rgb(5 6 25 / .7);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Lexend Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
@@ -64,12 +60,12 @@
   html { scroll-padding-top: 10rem; -webkit-text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--fg);
-    font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.65;
+    font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.55;
   }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; text-wrap: balance; letter-spacing: -0.015em; }
-  h1 { font-size: clamp(1.95rem, 5vw, 3.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-  h2 { font-size: clamp(1.5rem, 3vw, 2.125rem); }
-  h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.12; text-wrap: balance; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2.375rem, 5.4vw, 4.25rem); letter-spacing: -0.035em; line-height: 1; }
+  h2 { font-size: clamp(1.875rem, 3.8vw, 2.875rem); letter-spacing: -0.03em; line-height: 1.05; }
+  h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.25; }
   p, li, dd, h1, h2, h3, a { overflow-wrap: break-word; }
   button, summary, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -86,17 +82,17 @@
     min-height: 3rem; padding: .65rem 1.4rem; border-radius: 999px;
     background: var(--soft); color: var(--fg);
     font-size: 1rem; font-weight: 650; line-height: 1.2; text-align: center;
-    transition: background-color .2s, color .2s, transform .2s var(--ease-out-expo), box-shadow .2s;
+    transition: background-color .2s, color .2s, transform .2s var(--ease-out-expo);
   }
   .btn:hover { background: var(--accent); color: #fff; }
   .btn:active { transform: scale(.97); }
-  .btn-full { background: var(--accent); color: #fff; box-shadow: 0 10px 22px -10px var(--accent); }
+  .btn-full { background: var(--accent); color: #fff; }
   .btn-full:hover { background: var(--accent-deep); }
   .btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
   .field {
-    width: 100%; min-height: 3.25rem; padding: .75rem 1.1rem; border: 1.5px solid var(--edge); border-radius: 1.1rem;
-    background: var(--surface); color: var(--fg); font-size: 1rem; /* 16px : évite le zoom automatique sur iPhone */
+    width: 100%; min-height: 3.25rem; padding: .75rem 1.1rem; border: 2px solid var(--edge); border-radius: 1rem;
+    background: var(--bg); color: var(--fg); font-size: 1rem; /* 16px : évite le zoom automatique sur iPhone */
     transition: border-color .2s, box-shadow .2s;
   }
   .field:focus { border-color: var(--accent-text); box-shadow: 0 0 0 4px var(--soft); outline: none; }
@@ -113,31 +109,32 @@
   }
   .chip-full { background: var(--accent); color: #fff; }
 
-  .card { position: relative; border-radius: 1.75rem; background: var(--surface); box-shadow: var(--shadow); }
-  .card, .row { transition: transform .35s var(--ease-out-expo), box-shadow .35s; }
-  .card:has(.cover):hover, .row:hover { transform: translateY(-4px); box-shadow: var(--shadow-up); }
+  /* Aplat : jamais d'ombre ni de contour, la couleur suffit */
+  .card { position: relative; border-radius: 1.75rem; background: var(--surface); }
+  .card:has(.cover) { transition: background-color .2s; }
+  .card:has(.cover):hover { background: var(--soft); }
 
-  /* Listes : chaque ligne est une carte, un seul vrai lien par carte */
-  .rows { display: grid; gap: .75rem; }
-  .row { position: relative; border-radius: 1.5rem; background: var(--surface); box-shadow: var(--shadow); padding: 1rem 1.15rem; }
+  /* Listes : du texte et un dessin, sans cadre ; un seul vrai lien par ligne */
+  .rows { display: grid; gap: .25rem; }
+  .rows:has(> .card) { gap: .75rem; }
+  .row { position: relative; border-radius: 1.5rem; padding: .7rem; margin-inline: -.7rem; transition: background-color .2s; }
+  .row:hover { background: var(--surface); }
   .cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .row:has(.cover:focus-visible), .card:has(.cover:focus-visible) { outline: 3px solid var(--accent-text); outline-offset: 3px; }
   .cover:focus-visible { outline: none; }
-  .go { transition: transform .35s var(--ease-out-expo), background-color .2s, color .2s; }
-  :is(.row, .card):hover .go { background: var(--accent); color: #fff; transform: translateX(3px); }
+  .go { transition: transform .35s var(--ease-out-expo); }
+  :is(.row, .card):hover .go { transform: translateX(5px); }
 
-  /* Grand panneau indigo, avec les marches du logo en motif */
-  .panel { position: relative; isolation: isolate; overflow: hidden; border-radius: 2rem; background: var(--indigo); color: #fff; }
-  @media (min-width: 48rem) { .panel { border-radius: 2.75rem; } }
-  .panel-nuit { background: var(--nuit); }
-  :root[data-theme="dark"] .panel-nuit { background: var(--surface); }
-  .panel .btn { background: rgb(20 23 63 / .38); color: #fff; }
-  .panel .btn:hover, .panel .btn[aria-pressed="true"] { background: #fff; color: #14173f; }
-  .panel .btn-full { background: #fff; color: #2a33c4; box-shadow: none; }
-  .panel .btn-full:hover { background: var(--safran); color: #14173f; }
-  .panel .link { color: #fff; }
-  .panel .chip { background: rgb(20 23 63 / .38); color: #fff; }
-  .panel :focus-visible { outline-color: #fff; }
+  /* Bande de couleur, d'un bord à l'autre de l'écran */
+  .bande { position: relative; isolation: isolate; overflow: hidden; background: var(--fond, var(--indigo)); color: var(--encre, #fff); }
+  .bande .btn { background: var(--encre, #fff); color: var(--fond-texte, #14173f); }
+  .bande .btn:hover, .bande .btn[aria-pressed="true"] { background: #f5a800; color: #14173f; }
+  .bande .link { color: inherit; }
+  .bande :focus-visible { outline-color: currentColor; }
+
+  /* Dessins : un léger mouvement au survol */
+  .dessin { transition: transform .5s var(--ease-out-expo); }
+  :is(a, li, .card):hover > .dessin { transform: rotate(-4deg) scale(1.06); }
 
   .tone-indigo { --tone: var(--indigo); --on: #fff; }
   .tone-corail { --tone: var(--corail); --on: #14173f; }
@@ -160,16 +157,16 @@
   dialog::backdrop { background: rgb(20 23 63 / .6); }
 }
 
-@keyframes monte { from { opacity: 0; transform: translateY(2.5rem); } }
+@keyframes monte { from { transform: translateY(6%); } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .monte { animation: monte .8s var(--ease-out-expo) backwards; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
+  .monte { animation: monte 1s var(--ease-out-expo); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
 }
 @media print {
   .no-print { display: none !important; }
-  :root, :root[data-theme] { --surface: #fff; --bg: #fff; --fg: #000; --muted: #333; --shadow: none; }
+  :root, :root[data-theme] { --surface: #fff; --bg: #fff; --fg: #000; --muted: #333; }
   @page { margin: 16mm; }
 }
