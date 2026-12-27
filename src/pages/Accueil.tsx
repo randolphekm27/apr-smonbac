@@ -4,6 +4,7 @@ import { Carte, Lagune, villesDe } from '../components/Dessins';
 import { Escalier } from '../components/Escalier';
 import { Mot } from '../components/Mot';
 import { Go, MoreLink, ProjectBanner, Section } from '../components/ui';
+import { BRAND, OFFICIAL_PORTAL } from '../brand';
 import { ECOLES_PRIVEES } from '../content/prives';
 import { IDEAS } from '../content/ideas';
 import { BACS, loadMajors, loadUniversities, plural, useAsync } from '../lib/data';
@@ -48,7 +49,7 @@ export default function Accueil() {
         <div className="wrap pointer-events-none relative z-10 pt-9 md:pt-16">
           <div className="pointer-events-auto max-w-[33rem]">
             <h1 className="text-[clamp(2.9rem,13vw,4.75rem)] leading-[0.95]">Tu as ton bac. Et après ?</h1>
-            <p className="mt-5 max-w-md text-xl leading-snug">Trouve ta <Mot m="filiere">filière</Mot>, l’école où l’apprendre et le métier au bout.</p>
+            <p className="mt-5 max-w-md text-xl leading-snug">Bienvenue sur {BRAND.court}. Trouve ta <Mot m="filiere">filière</Mot>, l’école où l’apprendre et le métier au bout.</p>
             <form
               role="search"
               className="mt-7 grid gap-2 rounded-[1.75rem] bg-white p-2.5 text-[#14173f] sm:grid-cols-[9.5rem_1fr]"
@@ -87,6 +88,10 @@ export default function Accueil() {
       </section>
 
       <div className="wrap">
+        <p className="mt-6 rounded-2xl bg-soft px-5 py-4 md:mt-8">
+          <strong>{BRAND.court} est un site indépendant du ministère.</strong> Ici, tu te renseignes. Pour faire tes vœux, va sur{' '}
+          <a className="font-semibold underline underline-offset-4 hover:decoration-2" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, le site officiel.
+        </p>
         {!!domaines.length && (
           <Section title="Qu’est-ce qui t’attire ?" action={<MoreLink to="/filieres">{`Voir les ${majors.data!.length} filières`}</MoreLink>}>
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
