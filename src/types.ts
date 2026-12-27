@@ -44,6 +44,8 @@ export interface Major {
   slug: string;
   nom: string;
   description: string;
+  accroche: string | null;
+  conseil: string | null;
   duree_etudes: string | null;
   niveau_entree: string | null;
   conditions_admission: string | null;

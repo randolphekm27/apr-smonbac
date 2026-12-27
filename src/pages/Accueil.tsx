@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { DomainTile } from '../components/cards';
 import { Carte, Lagune, villesDe } from '../components/Dessins';
+import { Escalier } from '../components/Escalier';
+import { Mot } from '../components/Mot';
 import { Go, MoreLink, ProjectBanner, Section } from '../components/ui';
 import { ECOLES_PRIVEES } from '../content/prives';
 import { IDEAS } from '../content/ideas';
@@ -8,6 +10,7 @@ import { BACS, loadMajors, loadUniversities, plural, useAsync } from '../lib/dat
 import { DomaineEtude, DOMAINES_ETUDE, sigleUniversite } from '../lib/domaines';
 import { loadProjects } from '../lib/projects';
 import { Link, navigate, urls, useTitle } from '../lib/router';
+import { Pause, Play } from 'lucide-react';
 import { IdeaTile, ProjectTile } from './Projets';
 
 // Métier → mot qui retrouve la filière dans la liste
@@ -27,6 +30,8 @@ export default function Accueil() {
   useTitle();
   const [q, setQ] = useState('');
   const [bac, setBac] = useState('');
+  const [pause, setPause] = useState('pause' in document.documentElement.dataset);
+  const [survol, setSurvol] = useState('');
   const majors = useAsync(loadMajors, []);
   const universities = useAsync(loadUniversities, []);
   const projects = useAsync(() => loadProjects(3), []);
@@ -40,10 +45,10 @@ export default function Accueil() {
   return (
     <>
       <section className="bande flex flex-col lg:h-[40rem] xl:h-[47.5rem] xl:max-h-[max(40rem,calc(100dvh-4.5rem))]">
-        <div className="wrap relative z-10 pt-9 md:pt-16">
-          <div className="max-w-[33rem]">
+        <div className="wrap pointer-events-none relative z-10 pt-9 md:pt-16">
+          <div className="pointer-events-auto max-w-[33rem]">
             <h1 className="text-[clamp(2.9rem,13vw,4.75rem)] leading-[0.95]">Tu as ton bac. Et après ?</h1>
-            <p className="mt-5 max-w-md text-xl leading-snug">Trouve ta filière, l’école où l’apprendre et le métier au bout.</p>
+            <p className="mt-5 max-w-md text-xl leading-snug">Trouve ta <Mot m="filiere">filière</Mot>, l’école où l’apprendre et le métier au bout.</p>
             <form
               role="search"
               className="mt-7 grid gap-2 rounded-[1.75rem] bg-white p-2.5 text-[#14173f] sm:grid-cols-[9.5rem_1fr]"
@@ -70,6 +75,14 @@ export default function Accueil() {
         </div>
         <div className="relative -mt-10 h-[23rem] sm:h-[28rem] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
           <Lagune className="absolute right-0 bottom-0 h-full lg:h-[76%] xl:h-full w-auto max-w-none" />
+          <button
+            type="button" aria-pressed={pause} className="btn absolute bottom-3 left-4 z-10 h-12 w-12 p-0! motion-reduce:hidden md:left-8" aria-label="Arrêter les animations" title={pause ? 'Relancer les animations' : 'Arrêter les animations'}
+            onClick={() => {
+              document.documentElement.toggleAttribute('data-pause', !pause);
+              try { pause ? localStorage.removeItem('pause') : localStorage.setItem('pause', '1'); } catch { /* stockage indisponible */ }
+              setPause(!pause);
+            }}
+          >{pause ? <Play className="h-5 w-5" aria-hidden="true" /> : <Pause className="h-5 w-5" aria-hidden="true" />}</button>
         </div>
       </section>
 
@@ -79,8 +92,11 @@ export default function Accueil() {
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
               {domaines.map((d) => <DomainTile key={d} domaine={d} count={counts.get(d)!} large={d === 'agriculture'} />)}
             </ul>
+            <Link to="/test" className="btn btn-full mt-6 w-full sm:w-auto">Je ne sais pas encore : faire le petit test</Link>
           </Section>
         )}
+
+        <Section title="Du bac au métier" action={<MoreLink to="/guides">Tous les mots expliqués</MoreLink>}><Escalier /></Section>
 
         <Section title="Tu veux devenir…">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[clamp(1.75rem,4.6vw,3.5rem)] leading-tight font-extrabold tracking-tight md:gap-x-8">
@@ -98,7 +114,7 @@ export default function Accueil() {
               <h2>Où étudier au Bénin</h2>
               <ul className="mt-6">
                 {places.map((u) => (
-                  <li key={u.id} className="relative -mx-3 flex items-center justify-between gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-white/45 has-[.cover:focus-visible]:outline-3">
+                  <li key={u.id} onPointerEnter={() => setSurvol(u.ville || '')} onPointerLeave={() => setSurvol('')} onFocus={() => setSurvol(u.ville || '')} onBlur={() => setSurvol('')} className="relative -mx-3 flex items-center justify-between gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-white/45 has-[.cover:focus-visible]:outline-3">
                     <div>
                       <h3 className="text-2xl font-extrabold md:text-3xl"><Link to={urls.university(u.slug)} className="cover">{sigleUniversite(u.slug)}<span className="sr-only">, {u.nom}</span></Link></h3>
                       <p>{u.ville?.replace(/ \/ /g, ', ')}</p>
@@ -109,7 +125,7 @@ export default function Accueil() {
               </ul>
               <Link to="/ecoles-privees" className="btn mt-6">{ECOLES_PRIVEES.length} écoles privées</Link>
             </div>
-            <Carte villes={places.flatMap((u) => villesDe(u.ville))} className="mx-auto mb-10 h-100 self-center md:h-136" />
+            <Carte actives={villesDe(survol)} villes={places.flatMap((u) => villesDe(u.ville))} className="mx-auto mb-10 h-100 self-center md:h-136" />
           </div>
         </section>
       )}

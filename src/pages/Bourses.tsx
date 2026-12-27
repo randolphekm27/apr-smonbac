@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import { OFFICIAL_PORTAL } from '../brand';
+import { Mot } from '../components/Mot';
 import { MoreLink, Notice, PageHead, Section } from '../components/ui';
 import { useTitle } from '../lib/router';
 
@@ -25,7 +26,7 @@ export default function Bourses() {
   useTitle('Bourses');
   return (
     <>
-      <PageHead domaine="economie" title="Bourses et aides aux études" intro="Les bourses vont aux mieux classés de chaque filière. Pas de dossier à déposer." />
+      <PageHead domaine="economie" title="Bourses et aides aux études" intro={<>La <Mot m="bourse">bourse</Mot> va aux mieux <Mot m="classement">classés</Mot> de chaque filière. Pas de dossier à déposer.</>} />
       <div className="wrap">
         <div className="grid gap-4 md:grid-cols-3">
           {REGIMES.map((r, i) => (
@@ -37,7 +38,7 @@ export default function Bourses() {
           ))}
         </div>
 
-        <Section title="Comment ça se passe" action={<MoreLink to="/filieres">Voir les quotas par filière</MoreLink>}>
+        <Section title="Comment ça se passe" action={<MoreLink to="/filieres">Voir les places par filière</MoreLink>}>
           <ol className="grid gap-4 md:grid-cols-3">
             {ETAPES.map((e, i) => <li key={i} className="flex gap-4 text-xl leading-snug md:block"><span className="block font-display text-6xl leading-none font-extrabold text-accent-text md:mb-3">{i + 1}</span>{e}</li>)}
           </ol>

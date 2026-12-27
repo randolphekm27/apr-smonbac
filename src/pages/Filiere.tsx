@@ -1,15 +1,17 @@
 import React from 'react';
-import { Award, Clock, DoorOpen, GraduationCap, HandCoins, MapPin, School as SchoolIcon, TrendingUp } from 'lucide-react';
+import { Award, Clock, DoorOpen, GraduationCap, HandCoins, Lightbulb, MapPin, School as SchoolIcon, TrendingUp } from 'lucide-react';
+import { Mot } from '../components/Mot';
+import { MonRang } from '../components/MonRang';
 import { Facts, Load, NotFound, PageHead, Photo, ProjectBanner, RichText, SaveButton, ShareButton } from '../components/ui';
 import { loadMajor, useAsync } from '../lib/data';
 import { parseDebouches } from '../lib/debouches';
-import { domaineDe, sigleUniversite } from '../lib/domaines';
+import { domaineDe, sigle, sigleUniversite } from '../lib/domaines';
 import { Link, urls, useTitle } from '../lib/router';
 
 const fcfa = (min?: number | null, max?: number | null) =>
   min ? `${min.toLocaleString('fr-FR')}${max ? ` à ${max.toLocaleString('fr-FR')}` : ''} FCFA` : null;
 
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+function Block({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return <div className="mt-8 first:mt-0"><h3 className="mb-3">{title}</h3>{children}</div>;
 }
 const List = ({ items }: { items: string[] }) => (
@@ -41,6 +43,7 @@ export default function Filiere({ slug }: { slug: string }) {
       <PageHead
         title={m.nom}
         domaine={domaineDe(m.nom)}
+        intro={m.accroche}
         crumbs={[{ label: 'Filières', to: '/filieres' }, ...(university ? [{ label: sigleUniversite(university.slug), to: urls.university(university.slug) }] : [])]}
       >
         <ul className="mt-6 space-y-2 text-xl">
@@ -60,12 +63,12 @@ export default function Filiere({ slug }: { slug: string }) {
 
       <div className="wrap">
         <Facts items={[
-          ['Mode d’entrée', m.mode_entree, DoorOpen],
-          ['Durée', m.duree_etudes, Clock],
-          ['Places boursières', m.bourse?.toLocaleString('fr-FR'), Award],
-          ['Places aide/FPP', m.aide_fpp?.toLocaleString('fr-FR'), HandCoins],
+          ['Pour entrer', m.mode_entree && <Mot m={m.mode_entree === 'Concours' ? 'concours' : 'classement'}>{m.mode_entree}</Mot>, DoorOpen],
+          ['Durée', m.duree_etudes && (/^3 ans \(/.test(m.duree_etudes) ? <Mot m="licence">3 ans</Mot> : /préparatoires/.test(m.duree_etudes) ? <Mot m="prepa">2 ans, puis 3</Mot> : /^Variable/.test(m.duree_etudes) ? 'Selon l’école' : m.duree_etudes), Clock],
+          ['Places avec bourse', !!m.bourse && <Mot m="bourse">{m.bourse.toLocaleString('fr-FR')}</Mot>, Award],
+          ['Places avec aide', !!m.aide_fpp && <Mot m="fpp">{m.aide_fpp.toLocaleString('fr-FR')}</Mot>, HandCoins],
         ]} />
-        <p className="mt-4 text-base text-muted">Quotas du Guide d’information universitaire 2025-2026.</p>
+        <p className="mt-4 text-base text-muted">Touche un mot souligné de points pour savoir ce qu’il veut dire. Places du guide officiel 2025-2026.</p>
       </div>
 
       <nav aria-label="Dans cette page" className="sticky top-18 z-20 mt-8 bg-bg">
@@ -81,7 +84,7 @@ export default function Filiere({ slug }: { slug: string }) {
           <h2 className="mb-5">Présentation</h2>
           <div className={m.photo_couverture_url || d?.pourQui ? 'grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16' : ''}>
             <Card>
-              {m.description ? <RichText text={m.description} fold={2} /> : <Pending>Description en cours de rédaction.</Pending>}
+              {m.description ? <RichText text={m.description} /> : <Pending>Description en cours de rédaction.</Pending>}
               {m.objectifs_pedagogiques && <Block title="Objectifs"><RichText text={m.objectifs_pedagogiques} /></Block>}
             </Card>
             <div className="flex flex-col gap-4 empty:hidden">
@@ -94,10 +97,17 @@ export default function Filiere({ slug }: { slug: string }) {
               )}
             </div>
           </div>
+          {m.conseil && (
+            <div className="mt-10 flex gap-4 rounded-[1.75rem] bg-soft p-6 md:gap-6 md:p-8">
+              <Lightbulb className="mt-0.5 h-8 w-8 shrink-0 text-accent-text" aria-hidden="true" />
+              <div><h3>Avant de choisir</h3><p className="mt-1 max-w-3xl text-xl leading-snug">{m.conseil}</p></div>
+            </div>
+          )}
         </section>
 
         <section id="debouches" className="pt-16">
-          <h2 className="mb-5">Ce que tu peux devenir</h2>
+          <h2 className="mb-3">Ce que tu peux devenir</h2>
+          <p className="mb-6 max-w-2xl">Voici les <Mot m="debouche">débouchés</Mot>, c’est-à-dire les métiers possibles après ces études.</p>
           {!d && <Pending>Débouchés en cours de rédaction.</Pending>}
           {d && (
             <>
@@ -142,12 +152,16 @@ export default function Filiere({ slug }: { slug: string }) {
           <Card>
             {m.conditions_admission
               ? <RichText text={m.conditions_admission} />
-              : <Pending>Les conditions détaillées sont à demander à l’établissement.</Pending>}
-            {m.niveau_entree && <Block title="Niveau d’entrée"><p>{m.niveau_entree}</p></Block>}
-            {has(m.bac_recommande) && <Block title="Séries de bac"><List items={m.bac_recommande} /></Block>}
-            {has(m.matieres) && <Block title="Matières prises en compte"><List items={m.matieres} /></Block>}
-            {m.cout_annuel_info && <Block title="Coût et financement"><RichText text={m.cout_annuel_info} /></Block>}
-            <p className="mt-8"><Link to="/bourses" className="link">Comprendre bourse, aide/FPP et inscription payante</Link></p>
+              : <p className="max-w-2xl text-xl leading-snug">{!m.bourse && !m.aide_fpp
+                  ? <>Le guide officiel n’annonce pas de place avec bourse ici. Demande directement à {school ? sigle(school.nom) : 'l’école'} comment t’inscrire et combien ça coûte.</>
+                  : m.mode_entree === 'Concours'
+                  ? <>Tu passes un <Mot m="concours">concours</Mot>. Inscris-toi auprès de {school ? sigle(school.nom) : 'l’école'}, et commence à réviser tôt.</>
+                  : <>Pas d’épreuve : tes notes du bac décident de ton <Mot m="classement">classement</Mot>. Tu demandes cette filière parmi tes trois <Mot m="voeu">vœux</Mot>.</>}</p>}
+            {has(m.bac_recommande) && <Block title={<Mot m="serie">Avec quel bac ?</Mot>}><List items={m.bac_recommande} /></Block>}
+            {has(m.matieres) && <Block title="Les notes qui comptent"><List items={m.matieres} /></Block>}
+            {!!m.bourse && <div className="mt-8"><MonRang bourses={m.bourse} aides={m.aide_fpp || 0} concours={m.mode_entree === 'Concours'} /></div>}
+            {m.cout_annuel_info && <Block title="Combien ça coûte"><RichText text={m.cout_annuel_info} /></Block>}
+            <p className="mt-8"><Link to="/bourses" className="link">Qui paie les études ? Tout comprendre</Link></p>
           </Card>
         </section>
 
@@ -155,7 +169,7 @@ export default function Filiere({ slug }: { slug: string }) {
           <h2 className="mb-5">Ce que tu vas apprendre</h2>
           <Card>
             {m.programme_resume
-              ? <RichText text={m.programme_resume} fold={3} />
+              ? <RichText text={m.programme_resume} fold={0} />
               : !has(m.cours_principaux) && <Pending>Le programme détaillé est à demander à l’établissement.</Pending>}
             {has(m.cours_principaux) && (
               <Block title="Cours principaux">

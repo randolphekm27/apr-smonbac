@@ -36,18 +36,18 @@ function once<T>(load: () => Promise<T>) {
 
 const one = <T,>(rel: T | T[] | null | undefined): T | undefined => (Array.isArray(rel) ? rel[0] : rel ?? undefined);
 
-export type MajorSummary = Pick<Major, 'slug' | 'nom' | 'mode_entree' | 'duree_etudes' | 'bourse' | 'aide_fpp'> & {
+export type MajorSummary = Pick<Major, 'slug' | 'nom' | 'mode_entree' | 'duree_etudes' | 'bourse' | 'aide_fpp' | 'accroche'> & {
   bacs: string[];
   domaine: DomaineEtude;
   school?: Pick<School, 'slug' | 'nom'>;
   university?: Pick<University, 'slug' | 'nom'>;
 };
 
-// ~214 lignes légères : chargées une fois, puis filtrées sur l'appareil.
+// ~220 lignes légères : chargées une fois, puis filtrées sur l'appareil.
 export const loadMajors = once(async (): Promise<MajorSummary[]> => {
   const { data, error } = await supabase
     .from('filieres')
-    .select('slug, nom, mode_entree, duree_etudes, bourse, aide_fpp, bac_recommande, ecoles(slug, nom, universites(slug, nom))')
+    .select('slug, nom, accroche, mode_entree, duree_etudes, bourse, aide_fpp, bac_recommande, ecoles(slug, nom, universites(slug, nom))')
     .order('nom');
   if (error) throw error;
   return (data || []).map((row: any) => {
@@ -55,6 +55,7 @@ export const loadMajors = once(async (): Promise<MajorSummary[]> => {
     return {
       slug: row.slug,
       nom: row.nom,
+      accroche: row.accroche,
       mode_entree: row.mode_entree,
       duree_etudes: row.duree_etudes,
       bourse: row.bourse,
@@ -90,7 +91,7 @@ export const loadUniversities = once(async (): Promise<University[]> => {
   return data || [];
 });
 
-type SchoolMajor = Pick<Major, 'slug' | 'nom' | 'duree_etudes' | 'mode_entree' | 'bourse'>;
+type SchoolMajor = Pick<Major, 'slug' | 'nom' | 'duree_etudes' | 'mode_entree' | 'bourse' | 'accroche'>;
 export type SchoolRow = School & { filieres: SchoolMajor[] };
 
 export async function loadUniversity(slug: string): Promise<{ university: University; schools: SchoolRow[] } | null> {
@@ -99,7 +100,7 @@ export async function loadUniversity(slug: string): Promise<{ university: Univer
   if (!university) return null;
   const { data: schools, error: schoolsError } = await supabase
     .from('ecoles')
-    .select('*, filieres(slug, nom, duree_etudes, mode_entree, bourse)')
+    .select('*, filieres(slug, nom, accroche, duree_etudes, mode_entree, bourse)')
     .eq('universite_id', university.id)
     .order('nom');
   if (schoolsError) throw schoolsError;
@@ -109,7 +110,7 @@ export async function loadUniversity(slug: string): Promise<{ university: Univer
 export async function loadSchool(slug: string) {
   const { data, error } = await supabase
     .from('ecoles')
-    .select('*, filieres(slug, nom, duree_etudes, mode_entree, bourse), universites(nom, slug, ville)')
+    .select('*, filieres(slug, nom, accroche, duree_etudes, mode_entree, bourse), universites(nom, slug, ville)')
     .eq('slug', slug)
     .maybeSingle();
   if (error) throw error;

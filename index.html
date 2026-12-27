@@ -18,6 +18,7 @@
     <script>
       // Appliqué avant l'affichage pour éviter un flash de la mauvaise couleur.
       try {
+        if (localStorage.getItem('pause')) document.documentElement.dataset.pause = '';
         if (localStorage.getItem('theme') === 'dark') {
           document.documentElement.dataset.theme = 'dark';
           document.querySelector('meta[name="theme-color"]').content = '#14173f';
