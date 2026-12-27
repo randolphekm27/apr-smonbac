@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, Search } from 'lucide-react';
 import { MajorRow } from '../components/cards';
+import { Mot } from '../components/Mot';
 import { Filters, Go, Load, PageHead, Select } from '../components/ui';
 import { chercherPrive } from './EcolesPrivees';
 import { BACS, loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
@@ -13,7 +14,7 @@ const PAGE = 30;
 function Tete() {
   const domaine = useLocation().query.get('domaine') as DomaineEtude;
   const connu = !!domaine && domaine in DOMAINES_ETUDE;
-  return <PageHead domaine={connu ? domaine : 'langues'} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : 'Tape un mot, ou choisis un domaine.'} />;
+  return <PageHead domaine={connu ? domaine : 'langues'} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : <>Une <Mot m="filiere">filière</Mot>, c’est ce que tu étudies après le bac. Tape un mot, ou choisis un domaine.</>} />;
 }
 
 export default function Filieres() {

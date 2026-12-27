@@ -57,7 +57,7 @@ export function PageHead({ title, intro, crumbs, domaine, image, fond, encre, ch
           {children}
         </div>
         <div className="monte flex h-44 shrink-0 justify-end self-end md:h-88 md:w-88">
-          {domaine ? <Objet domaine={domaine} className="-mb-6 h-50 w-50 self-end md:-mb-8 md:h-88 md:w-88" /> : image}
+          {domaine ? <Objet anime domaine={domaine} className="-mb-6 h-50 w-50 self-end md:-mb-8 md:h-88 md:w-88" /> : image}
         </div>
       </div>
     </header>
@@ -107,7 +107,7 @@ export function ProjectBanner({ children }: { children: React.ReactNode }) {
           <p className="max-w-xl font-display text-3xl leading-tight font-extrabold tracking-tight md:text-4xl">{children}</p>
           <Link to="/projets/partager" className="btn">Partager un projet</Link>
         </div>
-        <Objet domaine="ingenierie" className="-mb-3 h-44 shrink-0 self-end md:mr-12 md:h-72" />
+        <Objet anime domaine="ingenierie" className="-mb-3 h-44 shrink-0 self-end md:mr-12 md:h-72" />
       </div>
     </div>
   );
@@ -225,13 +225,13 @@ export function RichText({ text, fold = 0 }: { text: string; fold?: number }) {
   );
 }
 
-export function Facts({ items }: { items: [string, React.ReactNode, LucideIcon][] }) {
+export function Facts({ items }: { items: [React.ReactNode, React.ReactNode, LucideIcon][] }) {
   const known = items.filter(([, value]) => value !== null && value !== undefined && value !== '');
   if (!known.length) return null;
   return (
     <dl className={`grid grid-cols-2 gap-x-6 gap-y-7 ${known.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
-      {known.map(([label, value, Icon]) => (
-        <div key={label}>
+      {known.map(([label, value, Icon], i) => (
+        <div key={i}>
           <dt className="flex items-center gap-2 text-muted"><Icon className="h-5 w-5 shrink-0" aria-hidden="true" />{label}</dt>
           <dd className="mt-1 font-display text-2xl leading-tight font-extrabold tracking-tight md:text-3xl">{value}</dd>
         </div>

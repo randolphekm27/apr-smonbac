@@ -13,6 +13,7 @@ import Guides from './pages/Guides';
 import { Idees, PartagerProjet, Projet, Projets } from './pages/Projets';
 import Selection from './pages/Selection';
 import Stages from './pages/Stages';
+import Test from './pages/Test';
 import Universite from './pages/Universite';
 import Universites from './pages/Universites';
 
@@ -24,6 +25,7 @@ function route(path: string): React.ReactNode {
     case '/filieres': return <Filieres />;
     case '/orientation/universites': return <Universites />;
     case '/ecoles-privees': return <EcolesPrivees />;
+    case '/test': return <Test />;
     case '/concours': return <Concours />;
     case '/bourses': return <Bourses />;
     case '/stages': return <Stages />;

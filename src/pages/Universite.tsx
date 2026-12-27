@@ -2,6 +2,7 @@ import React from 'react';
 import { Building2, CalendarDays, GraduationCap, Landmark, MapPin } from 'lucide-react';
 import { Carte, villesDe } from '../components/Dessins';
 import { Contacts } from '../components/Contacts';
+import { Mot } from '../components/Mot';
 import { Facts, Go, Load, NotFound, PageHead, Photo, RichText, Section } from '../components/ui';
 import { loadUniversity, plural, useAsync } from '../lib/data';
 import { Link, urls, useTitle } from '../lib/router';
@@ -21,6 +22,7 @@ export default function Universite({ slug }: { slug: string }) {
         <Facts items={[['Création', u.annee_creation, CalendarDays], ['Ville', u.ville, MapPin], ['Statut', u.statut, Landmark], ['Écoles et instituts', schools.length || null, GraduationCap], ['Campus', u.stats_campuses !== u.ville && u.stats_campuses, Building2]]} />
 
         <Section title="Écoles et instituts">
+          <p className="-mt-3 mb-6 max-w-2xl text-xl leading-snug">Tu t’inscris dans l’une d’elles, selon ta filière. Une <Mot m="faculte">faculté</Mot>, une <Mot m="ecole">école</Mot> et un <Mot m="institut">institut</Mot> ne fonctionnent pas pareil.</p>
           {schools.length ? (
             <ul className="grid gap-4 md:grid-cols-2">
               {schools.map((s) => (

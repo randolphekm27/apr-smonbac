@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Mot } from '../components/Mot';
 import { Load, Notice, PageHead, Section } from '../components/ui';
 import { OFFICIAL_PORTAL } from '../brand';
 import { loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
@@ -10,7 +11,7 @@ export default function Concours() {
   const state = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead domaine="droit" title="Filières sur concours" intro="Pour ces filières, tu passes des épreuves pour entrer." />
+      <PageHead domaine="droit" title="Filières sur concours" intro={<>Pour ces filières, tu passes un <Mot m="concours">concours</Mot> : des épreuves où seuls les meilleurs sont pris.</>} />
       <div className="wrap">
         <Notice title="Où trouver les dates ?">
           Elles changent chaque année. Tu choisis tes filières sur <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, puis tu t’inscris au concours auprès de l’établissement ou sur e-Services Bénin.
@@ -55,7 +56,7 @@ export default function Concours() {
         <Section title="Bien se préparer">
           <div className="card p-6 md:p-8"><div className="prose">
             <p>Rassemble tes papiers dès la publication des résultats du bac : certificat de nationalité, relevés de notes, extrait de naissance.</p>
-            <p>Les dates d’épreuves et la liste des pièces sont publiées par le MESRS et par chaque établissement. Ce sont les seules sources définitives.</p>
+            <p>Les dates d’épreuves et la liste des pièces sont publiées par le ministère de l’Enseignement supérieur et par chaque établissement. Ce sont les seules sources définitives.</p>
           </div></div>
         </Section>
       </div>

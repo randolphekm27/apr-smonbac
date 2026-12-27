@@ -162,6 +162,93 @@
   html { scroll-behavior: smooth; }
   .monte { animation: monte 1s var(--ease-out-expo); }
 }
+
+/* Le mouvement des dessins. Il s'arrête avec le bouton de l'accueil, ou si l'appareil demande moins d'animations. */
+@keyframes balance { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
+@keyframes palmes { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes souffle { from { transform: none; } to { transform: translateY(4px); } }
+@keyframes bras { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
+@keyframes tete { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(-7deg); } }
+@keyframes sac { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes coucou { 0%, 40%, 100% { transform: none; } 48%, 64%, 80% { transform: rotate(-24deg); } 56%, 72%, 88% { transform: rotate(14deg); } }
+@keyframes arrive { from { transform: translate(-96px, 73px); } 55% { transform: translate(-34px, -46px); } }
+@keyframes saut { 0%, 100% { transform: none; } 15% { transform: scaleY(.94); } 50% { transform: translateY(-62px); } 85% { transform: scaleY(.96); } }
+@keyframes soleil { from { transform: none; } to { transform: scale(1.035); } }
+@keyframes nuage { from { transform: translateX(70px); } to { transform: translateX(-190px); } }
+@keyframes glisse { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+@keyframes pirogue { from { transform: translateX(-90px); } to { transform: translateX(120px); } }
+@keyframes tangage { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg) translateY(4px); } }
+@keyframes oiseau { from { transform: translate(-900px, 90px); } to { transform: translate(860px, -120px); } }
+@keyframes ailes { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+@keyframes bulle { from { transform: scale(.6); opacity: 0; } }
+@keyframes onde { 0% { transform: none; opacity: .6; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes o-coeur { 0%, 30%, 100% { transform: none; } 8%, 22% { transform: scale(1.18); } 15% { transform: scale(1.02); } }
+@keyframes o-trace { 0% { stroke-dasharray: 0 1; } 45%, 100% { stroke-dasharray: 1 0; } }
+@keyframes o-grue { 0%, 55%, 100% { transform: none; } 20%, 35% { transform: translateY(24px); } }
+@keyframes o-balance { 0%, 50%, 100% { transform: none; } 10%, 30% { transform: rotate(-5deg); } 20%, 40% { transform: rotate(5deg); } }
+@keyframes o-saute { 0%, 34%, 100% { transform: none; } 14% { transform: translateY(-18px) rotate(5deg); } }
+@keyframes o-penche { 0%, 60%, 100% { transform: none; } 15% { transform: rotate(-9deg); } 35% { transform: rotate(7deg); } 48% { transform: rotate(-3deg); } }
+@keyframes o-frappe { 0%, 12%, 24%, 45%, 100% { transform: none; } 6%, 18%, 30% { transform: rotate(-20deg); } }
+@keyframes o-bulle { 0%, 60%, 100% { transform: none; opacity: 1; } 30% { transform: translateY(-14px); opacity: .5; } }
+@keyframes o-vague { from { transform: none; } to { transform: translateX(-20px); } }
+@keyframes o-ballon { 0%, 45%, 100% { transform: none; } 20% { transform: translateY(-22px) rotate(28deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-pause]) {
+    .mv-palmier { animation: balance 5s ease-in-out infinite alternate; }
+    .mv-palmes { animation: palmes 3.4s ease-in-out infinite alternate; }
+    .mv-souffle { animation: souffle 1.6s ease-in-out infinite alternate; }
+    .mv-bras { animation: bras 1.6s ease-in-out infinite alternate; }
+    .mv-tete { animation: tete 6s ease-in-out infinite; }
+    .mv-sac { animation: sac 1.6s ease-in-out infinite alternate; }
+    .mv-coucou { animation: coucou 4.2s ease-in-out infinite; }
+    .mv-arrive { animation: arrive .75s ease-out backwards; }
+    .mv-saut { animation: saut .6s ease-out; transform-origin: 0 0; }
+    .mv-soleil { animation: soleil 6s ease-in-out infinite alternate; }
+    .mv-nuage { animation: nuage 40s ease-in-out infinite alternate; }
+    .mv-reflet { animation: glisse 3.6s ease-in-out infinite alternate; }
+    .mv-vagues { animation: glisse 5s ease-in-out infinite alternate-reverse; }
+    .mv-pirogue { animation: pirogue 26s ease-in-out infinite alternate; }
+    .mv-tangage { animation: tangage 2.6s ease-in-out infinite alternate; }
+    .mv-oiseau { animation: oiseau 34s linear infinite; }
+    .mv-ailes { animation: ailes .5s ease-in-out infinite alternate; }
+    .mv-bulle { animation: bulle .35s var(--ease-out-expo); }
+    .mv-onde { animation: onde 2.8s ease-out infinite; }
+
+    .ob { animation: 3.6s ease-in-out infinite paused; }
+    .ob-coeur { animation-name: o-coeur; }
+    .ob-trace { animation-name: o-trace; }
+    .ob-grue { animation-name: o-grue; animation-duration: 5s; }
+    .ob-balance { animation-name: o-balance; }
+    .ob-saute { animation-name: o-saute; }
+    .ob-penche { animation-name: o-penche; animation-duration: 4.6s; }
+    .ob-frappe { animation-name: o-frappe; }
+    .ob-bulle { animation-name: o-bulle; }
+    .ob-vague { animation-name: o-vague; animation-direction: alternate; }
+    .ob-ballon { animation-name: o-ballon; }
+    .objet.vu .ob, :is(.row, .card, li):hover .objet .ob { animation-play-state: running; }
+  }
+}
+.ville { transition: transform .35s var(--ease-out-expo); }
+.ville-active { transform: scale(1.7); }
+/* Sans mouvement, l'onde des villes et les aigrettes n'ont pas lieu d'être */
+.mv-onde { opacity: 0; }
+:root[data-pause] .mv-oiseau { display: none; }
+@media (prefers-reduced-motion: reduce) { .mv-oiseau { display: none; } }
+
+/* Petite fiche d'explication : en bas de l'écran, on la ferme en touchant à côté */
+.fiche-mot {
+  position: fixed; inset: auto 0 calc(5.25rem + env(safe-area-inset-bottom)) 0; margin: 0 auto; width: min(34rem, calc(100% - 1.5rem));
+  padding: 1.5rem; border: 0; border-radius: 1.75rem; background: #14173f; color: #fff; text-align: left;
+  font: 400 1.125rem/1.5 var(--font-sans); letter-spacing: normal;
+}
+@media (min-width: 64rem) { .fiche-mot { bottom: 2rem; padding: 2rem; } }
+:root[data-theme="dark"] .fiche-mot { background: #dfe1ff; color: #14173f; }
+.fiche-mot::backdrop { background: rgb(20 23 63 / .35); }
+@media (prefers-reduced-motion: no-preference) { .fiche-mot:popover-open { animation: fiche .35s var(--ease-out-expo); } }
+@keyframes fiche { from { transform: translateY(40px); opacity: 0; } }
+.mot { display: inline; text-align: inherit; font: inherit; color: inherit; letter-spacing: inherit; text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.mot:hover { text-decoration-style: solid; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
 }
@@ -170,3 +257,9 @@
   :root, :root[data-theme] { --surface: #fff; --bg: #fff; --fg: #000; --muted: #333; }
   @page { margin: 16mm; }
 }
+
+.rang { appearance: none; height: 3rem; background: transparent; cursor: grab; }
+.rang::-webkit-slider-runnable-track { height: .75rem; border-radius: 99px; background: var(--soft); }
+.rang::-moz-range-track { height: .75rem; border-radius: 99px; background: var(--soft); }
+.rang::-webkit-slider-thumb { appearance: none; width: 2.5rem; height: 2.5rem; margin-top: -.875rem; border-radius: 99px; background: var(--accent); border: 5px solid #fff; box-shadow: 0 0 0 3px var(--accent); }
+.rang::-moz-range-thumb { width: 2rem; height: 2rem; border-radius: 99px; background: var(--accent); border: 5px solid #fff; box-shadow: 0 0 0 3px var(--accent); }

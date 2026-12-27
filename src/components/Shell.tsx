@@ -12,14 +12,15 @@ const ORIENTATION = [
   { to: '/concours', label: 'Concours' },
   { to: '/bourses', label: 'Bourses' },
   { to: '/stages', label: 'Stages et CV' },
-  { to: '/guides', label: 'Guides' },
+  { to: '/guides', label: 'Comprendre' },
+  { to: '/test', label: 'Petit test' },
 ];
 const CREATION = [
   { to: '/projets', label: 'Projets partagés' },
   { to: '/projets/idees', label: 'Idées à lancer' },
   { to: '/projets/partager', label: 'Partager un projet' },
 ];
-const DESKTOP = [...ORIENTATION.filter((i) => i.to !== '/ecoles-privees'), { to: '/projets', label: 'Projets' }];
+const DESKTOP = [...ORIENTATION.filter((i) => i.to !== '/ecoles-privees' && i.to !== '/test'), { to: '/projets', label: 'Projets' }];
 
 function isActive(path: string, to: string) {
   if (to === '/filieres') return path === to || path.startsWith('/orientation/filiere/');

@@ -7,7 +7,7 @@ import { Carte, DOMAINE_FOND, Objet, villesDe } from './Dessins';
 import { DomainIcon, Go, Photo } from './ui';
 
 type MajorCard = {
-  slug: string; nom: string; mode_entree?: string | null; duree_etudes?: string | null; bourse?: number | null;
+  slug: string; nom: string; accroche?: string | null; mode_entree?: string | null; duree_etudes?: string | null; bourse?: number | null;
   school?: { nom: string }; university?: { nom: string; slug: string };
 };
 
@@ -19,6 +19,7 @@ export function MajorRow({ major: m, as: Title = 'h2' }: { major: MajorCard; as?
       <div className="grid min-w-0 grow gap-x-6 gap-y-2.5 md:grid-cols-[1fr_auto] md:items-center">
         <div className="min-w-0">
           <Title className="text-xl leading-tight md:text-2xl"><Link to={urls.major(m.slug)} className="cover">{m.nom}</Link></Title>
+          {m.accroche && <p className="mt-1 max-w-2xl">{m.accroche}</p>}
           {m.school && (
             <p className="mt-1 text-muted">
               {[sigle(m.school.nom), m.university && sigleUniversite(m.university.slug)].filter(Boolean).join(', ')}
@@ -63,7 +64,7 @@ export function DomainTile({ domaine, count, large }: { domaine: DomaineEtude; c
     <li style={{ background: fond, color: texte }} className={`relative isolate flex min-h-60 flex-col overflow-hidden rounded-[1.75rem] p-3.5 has-[.cover:focus-visible]:outline-3 has-[.cover:focus-visible]:outline-offset-3 has-[.cover:focus-visible]:outline-accent-text md:min-h-80 md:p-6 ${large ? 'col-span-2' : ''}`}>
       <h3 className="max-w-60 text-[1.125rem] leading-tight font-extrabold tracking-tight hyphens-auto md:text-2xl md:hyphens-none"><Link to={`/filieres?domaine=${domaine}`} className="cover">{DOMAINES_ETUDE[domaine].label}</Link></h3>
       <p className="mt-1">{plural(count, 'filière')}</p>
-      <Objet domaine={domaine} className={`dessin -mr-2 -mb-3 ml-auto mt-auto h-32 w-32 md:h-48 md:w-48 ${large ? 'md:h-56 md:w-56' : ''}`} />
+      <Objet anime domaine={domaine} className={`dessin -mr-2 -mb-3 ml-auto mt-auto h-32 w-32 md:h-48 md:w-48 ${large ? 'md:h-56 md:w-56' : ''}`} />
     </li>
   );
 }
