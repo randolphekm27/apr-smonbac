@@ -60,7 +60,7 @@ export function Header() {
     <header className="no-print sticky top-0 z-30 bg-bg">
       <div className="wrap flex h-18 items-center justify-between gap-4">
         <Link to="/" className="group flex min-h-11 items-center gap-3 font-display text-xl leading-none font-extrabold whitespace-nowrap">
-          <Logo /> {BRAND.name}
+          <Logo /> <span>{BRAND.court}<span className="text-accent-text">{BRAND.name.slice(BRAND.court.length)}</span></span>
         </Link>
         <nav aria-label="Navigation principale" className="hidden lg:block">
           <ul className="flex gap-1">
