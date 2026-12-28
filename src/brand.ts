@@ -2,6 +2,7 @@
 // l'en-tête, le pied de page, les titres d'onglet et index.html le lisent ici.
 export const BRAND = {
   name: 'ScolaBac',
+  url: 'https://scolabac.vercel.app', // adresse publique, aussi écrite dans public/robots.txt
   court: 'Scola', // le nom qu'on dit, et le début du logo
   tagline: 'Quelle filière après le BAC ?',
   description:
