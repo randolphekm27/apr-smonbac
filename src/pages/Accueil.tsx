@@ -4,11 +4,12 @@ import { Carte, villesDe } from '../components/Carte';
 import { Compteur, Curseur } from '../components/anim';
 import { DomainTile } from '../components/cards';
 import { Mot } from '../components/Mot';
-import { DomainIcon, Go, Marches, MoreLink } from '../components/ui';
+import { DomainIcon, Go, MoreLink } from '../components/ui';
 import { BRAND, OFFICIAL_PORTAL } from '../brand';
 import { METIERS } from '../content/metiers';
 import { ECOLES_PRIVEES } from '../content/prives';
-import bacheliers from '../images/bacheliers.webp';
+import fondHaut from '../images/accueil-haut.webp';
+import fondLarge from '../images/accueil-large.webp';
 import btp from '../images/btp.webp';
 import journaliste from '../images/journaliste.webp';
 import poissons from '../images/poissons.webp';
@@ -82,40 +83,42 @@ export default function Accueil() {
 
   return (
     <>
-      <section className="wrap grid items-center gap-10 pt-8 pb-12 md:pt-12 md:pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-        <div>
-          <h1>Quelle filière après le BAC ?</h1>
-          <p className="mt-5 max-w-xl text-xl leading-snug text-muted">
+      <section className="relative isolate overflow-hidden bg-accent text-white [&_:focus-visible]:outline-white">
+        <picture>
+          <source media="(min-width: 64rem)" srcSet={fondLarge} width="3172" height="941" />
+          <img src={fondHaut} alt="" width="941" height="1672" fetchPriority="high" className="fond-accueil absolute inset-0 -z-10 h-full w-full object-cover object-[50%_29%] sm:object-center lg:object-[100%_25%]" />
+        </picture>
+        <div className="wrap h-[125vw] pt-9 sm:h-[92vw] sm:pt-12 lg:flex lg:h-[clamp(34rem,47vw,46rem)] lg:flex-col lg:justify-center lg:pt-0 lg:pb-24">
+          <h1 className="lg:max-w-[min(32vw,34rem)]">Quelle filière après le BAC ?</h1>
+          <p className="mt-4 max-w-xl text-xl leading-snug lg:mt-5 lg:max-w-[min(29vw,28rem)]">
             On t’explique les <Mot m="debouche">débouchés</Mot> des filières au Bénin : ce que tu apprends, comment tu entres, et ce que tu peux devenir.
           </p>
-          <form
-            role="search"
-            className="mt-8 grid max-w-xl gap-4 rounded-3xl bg-surface p-4 sm:grid-cols-[10rem_1fr] md:p-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const p = new URLSearchParams({ ...(q.trim() && { q: q.trim() }), ...(bac && { bac }) });
-              navigate(`/filieres${p.size ? `?${p}` : ''}`);
-            }}
-          >
-            <label>
-              <span className="mb-1.5 block font-semibold">Ton bac</span>
-              <select value={bac} onChange={(e) => setBac(e.target.value)} className="field">
-                <option value="">Tous les bacs</option>
-                {BACS.map((b) => <option key={b}>{b}</option>)}
-              </select>
-            </label>
-            <label>
-              <span className="mb-1.5 block font-semibold">Ce qui t’intéresse</span>
-              <input id="recherche-accueil" type="search" className="field" placeholder="Droit, santé, EPAC…" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
-            <button type="submit" className="btn btn-full min-h-13! sm:col-span-2">Voir les filières</button>
-          </form>
-        </div>
-        <div className="relative isolate h-76 overflow-hidden rounded-[2rem] bg-accent sm:h-[30rem] lg:h-[32rem]">
-          <Marches className="absolute right-0 bottom-0 -z-10 h-full text-white/12 marches-pose" />
-          <img src={bacheliers} alt="Deux bacheliers souriants, leurs cahiers à la main" width="1000" height="1103" fetchPriority="high" className="entree-photo absolute inset-x-0 top-[5%] w-full" />
         </div>
       </section>
+      <div className="wrap relative -mt-14 mb-10 md:mb-14 lg:-mt-18">
+        <form
+          role="search"
+          className="grid grid-cols-[8.5rem_1fr] items-end gap-3 rounded-[1.75rem] bg-bg p-4 in-data-[theme=dark]:bg-surface shadow-[0_20px_50px_-20px_rgb(20_23_63/.4)] sm:gap-4 md:p-6 lg:grid-cols-[13rem_1fr_auto]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const p = new URLSearchParams({ ...(q.trim() && { q: q.trim() }), ...(bac && { bac }) });
+            navigate(`/filieres${p.size ? `?${p}` : ''}`);
+          }}
+        >
+          <label>
+            <span className="mb-1.5 block font-semibold">Ton bac</span>
+            <select value={bac} onChange={(e) => setBac(e.target.value)} className="field">
+              <option value="">Tous</option>
+              {BACS.map((b) => <option key={b}>{b}</option>)}
+            </select>
+          </label>
+          <label>
+            <span className="mb-1.5 block font-semibold">Ce qui t’intéresse</span>
+            <input id="recherche-accueil" type="search" className="field" placeholder="Droit, santé…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <button type="submit" className="btn btn-full col-span-2 min-h-13! lg:col-span-1 lg:px-10!">Voir les filières</button>
+        </form>
+      </div>
 
       <nav aria-label="Les questions de cette page" className="wrap pb-6 md:pb-10">
         <p className="mb-3 font-display text-xl font-bold">Va droit à ta question</p>
