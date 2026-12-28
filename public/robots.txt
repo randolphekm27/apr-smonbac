@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scolabac.vercel.app/sitemap.xml

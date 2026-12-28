@@ -4,7 +4,11 @@ import { BRAND } from '../brand';
 // Routeur minimal : de vrais liens <a href>, donc ouverture dans un nouvel onglet,
 // copie d'adresse et lecteurs d'écran fonctionnent normalement.
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((l) => l());
+const notify = () => {
+  // L'adresse officielle de la page d'arrivée ne vaut plus : sans ça, « Partager » du navigateur enverrait la mauvaise page.
+  document.querySelector('link[rel="canonical"]')?.remove();
+  listeners.forEach((l) => l());
+};
 window.addEventListener('popstate', notify);
 
 const subscribe = (l: () => void) => {

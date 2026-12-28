@@ -8,6 +8,7 @@ import { parseDebouches } from '../lib/debouches';
 import { domaineDe, sigle, sigleUniversite } from '../lib/domaines';
 import { photoDomaine } from '../lib/photos';
 import { Link, urls, useTitle } from '../lib/router';
+import { titreFiliere } from '../lib/titres';
 
 const fcfa = (min?: number | null, max?: number | null) =>
   min ? `${min.toLocaleString('fr-FR')}${max ? ` à ${max.toLocaleString('fr-FR')}` : ''} FCFA` : null;
@@ -23,7 +24,7 @@ const Pending = ({ children }: { children: React.ReactNode }) => <p className="m
 
 export default function Filiere({ slug }: { slug: string }) {
   const state = useAsync(() => loadMajor(slug), [slug]);
-  useTitle(state.data?.major.nom ?? 'Filière');
+  useTitle(state.data ? titreFiliere(state.data.major.nom, state.data.school?.nom) : undefined);
 
   if (state.status !== 'ready') return <div className="wrap py-6 md:py-14"><Load fiche state={state} what="cette filière">{() => null}</Load></div>;
   if (!state.data) return <NotFound what="Cette filière" to="/filieres" label="Voir toutes les filières" />;
