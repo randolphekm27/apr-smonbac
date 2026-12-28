@@ -241,9 +241,7 @@
   .menu:popover-open li { animation: arrive .35s var(--ease-out-expo) backwards; animation-delay: calc(var(--i) * 45ms); }
   .monte[open] { animation: fiche .4s var(--ease-out-expo); }
   .bosse { animation: bosse .4s var(--ease-out-expo); }
-  /* Les marches du logo se posent une à une */
-  .marches-pose { animation: marches 1s steps(4, jump-start) backwards; }
-  .entree-photo { animation: entree .9s .25s var(--ease-out-expo) backwards; }
+  .fond-accueil { animation: fond 1.4s var(--ease-out-expo) backwards; transform-origin: 70% 40%; }
 }
 @keyframes eclat { 0% { opacity: 1; transform: rotate(var(--a)) translateX(.5rem); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(3rem) scale(.3); } }
 @keyframes os { to { opacity: .5; } }
@@ -252,5 +250,4 @@
 @keyframes envoi { from { transform: translateX(-100%); } }
 @keyframes menu { from { opacity: 0; clip-path: inset(0 45% 75% 0 round 1.5rem); transform: translateY(-3rem); } to { clip-path: inset(0 round 1.5rem); } }
 @keyframes bosse { 40% { transform: scale(1.35); } }
-@keyframes marches { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes entree { from { transform: translateY(9%); } }
+@keyframes fond { from { transform: scale(1.06); } }
