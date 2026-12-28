@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, Search } from 'lucide-react';
+import { Compteur } from '../components/anim';
 import { MajorRow } from '../components/cards';
 import { Mot } from '../components/Mot';
 import { Filters, Go, Load, PageHead, Select } from '../components/ui';
@@ -76,7 +77,7 @@ function Results({ majors }: { majors: MajorSummary[] }) {
       </form>
 
       <div className="mt-6 mb-2 flex min-h-12 flex-wrap items-center justify-between gap-3">
-        <p role="status" className="font-display text-xl font-bold">{found.length ? plural(found.length, 'filière') : 'Aucune filière trouvée'}</p>
+        <p role="status" className="font-display text-xl font-bold">{found.length ? <><Compteur n={found.length} /> {found.length > 1 ? 'filières' : 'filière'}</> : 'Aucune filière trouvée'}</p>
         {filtered && (
           <button type="button" className="link min-h-11" onClick={() => setQuery({ q: '', bac: '', entree: '', universite: '', domaine: '' })}>Effacer les filtres</button>
         )}

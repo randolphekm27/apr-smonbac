@@ -1,13 +1,15 @@
-import React from 'react';
-import { X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Trash2, X } from 'lucide-react';
+import { Maintenir } from '../components/anim';
 import { PageHead, Section } from '../components/ui';
 import { PHOTOS } from '../lib/photos';
 import { Link, urls, useTitle } from '../lib/router';
-import { toggleSaved, useSaved } from '../lib/storage';
+import { Saved, setSaved, toggleSaved, useSaved } from '../lib/storage';
 
 export default function Selection() {
   useTitle('Ma sélection');
   const saved = useSaved();
+  const [efface, setEfface] = useState<Saved[]>([]);
   const groups = [
     { title: 'Filières', items: saved.filter((s) => s.kind === 'filiere'), url: urls.major },
     { title: 'Projets', items: saved.filter((s) => s.kind === 'projet'), url: urls.project },
@@ -16,6 +18,9 @@ export default function Selection() {
     <>
       <PageHead photo={PHOTOS.livres} title="Ma sélection" intro="Les filières et projets que tu enregistres restent sur cet appareil, sans compte." />
       <div className="wrap">
+        {!saved.length && !!efface.length && (
+          <p role="status" className="arrive mb-4 flex flex-wrap items-center gap-x-4 gap-y-1">Ta sélection est vidée. <button type="button" className="link min-h-11" onClick={() => { setSaved(efface); setEfface([]); }}>Annuler</button></p>
+        )}
         {!saved.length && (
           <div className="card p-6 md:p-10">
             <p className="font-display text-2xl font-bold">Rien d’enregistré pour l’instant.</p>
@@ -38,6 +43,7 @@ export default function Selection() {
             </ul>
           </Section>
         ))}
+        {saved.length > 1 && <Maintenir onFini={() => { setEfface(saved); setSaved([]); }}><Trash2 className="h-5 w-5" aria-hidden="true" />Maintenir pour tout effacer</Maintenir>}
       </div>
     </>
   );

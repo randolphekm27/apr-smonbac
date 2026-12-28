@@ -13,7 +13,7 @@ import { urls, useTitle } from '../lib/router';
 export default function Ecole({ slug }: { slug: string }) {
   const state = useAsync(() => loadSchool(slug), [slug]);
   useTitle(state.data?.school.nom ?? 'École');
-  if (state.status !== 'ready') return <div className="wrap py-14"><Load state={state} what="cette école">{() => null}</Load></div>;
+  if (state.status !== 'ready') return <div className="wrap py-6 md:py-14"><Load fiche state={state} what="cette école">{() => null}</Load></div>;
   if (!state.data) return <NotFound what="Cette école" to="/orientation/universites" label="Voir les universités" />;
   const { school: s, university } = state.data;
   const majors = [...(s.filieres || [])].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));

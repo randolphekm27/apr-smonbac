@@ -1,5 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
+import { Coche } from '../components/anim';
 import { Idea, IDEAS } from '../content/ideas';
 import { Filters, Load, NotFound, PageHead, RichText, SaveButton, Select, ShareButton, Tabs } from '../components/ui';
 import { matches, plural, useAsync } from '../lib/data';
@@ -161,7 +162,7 @@ function Contact({ value }: { value: string }) {
 export function Projet({ id }: { id: string }) {
   const state = useAsync(() => loadProject(id), [id]);
   useTitle(state.data?.titre ?? 'Projet');
-  if (state.status !== 'ready') return <div className="wrap py-14"><Load state={state} what="ce projet">{() => null}</Load></div>;
+  if (state.status !== 'ready') return <div className="wrap py-6 md:py-14"><Load fiche state={state} what="ce projet">{() => null}</Load></div>;
   const p = state.data;
   if (!p) return <NotFound what="Ce projet" to="/projets" label="Voir les projets" />;
   const facts: [string, React.ReactNode][] = [
@@ -231,7 +232,7 @@ export function PartagerProjet() {
 
   // Brouillon gardé sur l'appareil : une coupure ou un appel n'efface pas le texte.
   useEffect(() => { if (status !== 'sent') writeStore('brouillon-projet', form); }, [form, status]);
-  useEffect(() => { if (status === 'sent') { window.scrollTo(0, 0); done.current?.focus(); } }, [status]);
+  useEffect(() => { if (status === 'sent') { window.scrollTo(0, 0); done.current?.focus({ preventScroll: true }); } }, [status]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -267,6 +268,7 @@ export function PartagerProjet() {
   if (status === 'sent') {
     return (
       <div className="wrap py-16">
+        <span className="mb-6 flex h-16 w-16 items-center justify-center rounded-3xl bg-accent text-white"><Coche className="h-9 w-9" /></span>
         <h1 ref={done} tabIndex={-1} className="outline-none">C’est envoyé</h1>
         <p className="mt-5 max-w-xl text-lg text-muted">Ton projet sera relu avant d’apparaître dans la liste. Tu n’as rien d’autre à faire.</p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -336,7 +338,7 @@ export function PartagerProjet() {
               <p className="text-muted">Ton texte est gardé sur cet appareil. Vérifie ta connexion et réessaie.</p>
             </div>
           )}
-          <button type="submit" className="btn btn-full mt-8 w-full" aria-disabled={status === 'sending'}>{status === 'sending' ? 'Envoi…' : 'Envoyer mon projet'}</button>
+          <div className="mt-8 flex h-13 items-center"><button type="submit" className="btn btn-full envoi" data-envoi={status === 'sending'} aria-disabled={status === 'sending'}>{status === 'sending' ? <span className="sr-only" role="status">Envoi…</span> : 'Envoyer mon projet'}</button></div>
           <p className="mt-3 text-[0.9375rem] text-muted">Chaque projet est relu avant publication.</p>
         </div>
       </form>

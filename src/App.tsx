@@ -1,4 +1,5 @@
 import React from 'react';
+import { Aimant } from './components/anim';
 import { BottomNav, Footer, Header } from './components/Shell';
 import { NotFound } from './components/ui';
 import { useLocation } from './lib/router';
@@ -56,6 +57,7 @@ export default function App() {
       <main id="contenu" tabIndex={-1} className="grow outline-none" key={path}>{route(path)}</main>
       <Footer />
       <BottomNav />
+      <Aimant />
     </div>
   );
 }

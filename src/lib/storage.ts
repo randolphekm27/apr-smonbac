@@ -27,6 +27,12 @@ export function toggleSaved(item: Saved) {
   listeners.forEach((l) => l());
 }
 
+export function setSaved(liste: Saved[]) {
+  saved = liste;
+  writeStore('selection', saved);
+  listeners.forEach((l) => l());
+}
+
 export function useSaved() {
   return useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => saved);
 }

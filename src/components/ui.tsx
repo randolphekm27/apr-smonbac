@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bookmark, Check, ChevronDown, Image as ImageIcon, Info, Share2, type LucideIcon, SlidersHorizontal } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Facebook, Image as ImageIcon, Info, Link as LinkIcon, MessageCircle, Share2, type LucideIcon, SlidersHorizontal } from 'lucide-react';
 import { Async } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
 import { Link } from '../lib/router';
+import { Coche, Curseur, MarquePage } from './anim';
 import { Carte } from './Carte';
 import { Saved, toggleSaved, useSaved } from '../lib/storage';
 
@@ -129,10 +130,11 @@ export function ProjectBanner({ children }: { children: React.ReactNode }) {
 export function Tabs({ label, items }: { label: string; items: { to: string; label: string; current: boolean }[] }) {
   return (
     <nav aria-label={label} className="mb-6">
-      <ul className="inline-flex max-w-full gap-1 rounded-full bg-surface p-1.5">
+      <ul className="relative isolate inline-flex max-w-full gap-1 rounded-full bg-surface p-1.5">
+        <Curseur as="li" actif={items.find((i) => i.current)?.to || ''} cible="[aria-current=page]" memoire={label} />
         {items.map((i) => (
           <li key={i.to}>
-            <Link to={i.to} aria-current={i.current ? 'page' : undefined} className="flex min-h-12 items-center rounded-full px-2.5 text-[0.875rem] font-semibold whitespace-nowrap transition-colors hover:bg-soft aria-[current=page]:bg-accent aria-[current=page]:text-white min-[23rem]:px-4 sm:px-5 sm:text-base">
+            <Link to={i.to} aria-current={i.current ? 'page' : undefined} className="flex min-h-12 items-center rounded-full px-2.5 text-[0.875rem] font-semibold whitespace-nowrap transition-colors duration-300 not-aria-[current=page]:hover:bg-soft aria-[current=page]:text-white min-[23rem]:px-4 sm:px-5 sm:text-base">
               {i.label}
             </Link>
           </li>
@@ -143,9 +145,25 @@ export function Tabs({ label, items }: { label: string; items: { to: string; lab
 }
 
 // Affiche chargement, panne (avec bouton réessayer) ou contenu.
-export function Load<T>({ state, what, children }: { state: Async<T>; what: string; children: (data: T) => React.ReactNode }) {
+// Pendant l'attente, on montre la silhouette de ce qui arrive : une liste, ou une fiche.
+export function Load<T>({ state, what, fiche, children }: { state: Async<T>; what: string; fiche?: boolean; children: (data: T) => React.ReactNode }) {
+  const debut = useRef(Date.now());
   if (state.status === 'loading') {
-    return <p role="status" className="py-12 text-muted">Chargement…</p>;
+    return (
+      <div role="status" className="attente">
+        <span className="sr-only">Chargement…</span>
+        {fiche ? (
+          <div className="grid gap-8 md:grid-cols-[1.25fr_1fr] md:gap-16">
+            <div className="os h-48 rounded-3xl! md:order-last md:h-80" />
+            <div className="space-y-4 md:py-8"><div className="os h-5 w-32" /><div className="os h-12 w-4/5" /><div className="os h-6 w-full" /><div className="os h-6 w-2/3" /><div className="flex gap-3 pt-4"><div className="os h-12 w-36 rounded-full!" /><div className="os h-12 w-32 rounded-full!" /></div></div>
+          </div>
+        ) : (
+          <div className="space-y-7 py-6">
+            {[60, 45, 70, 50, 65].map((l, i) => <div key={i} className="flex items-center gap-5"><div className="os h-14 w-14 shrink-0 rounded-2xl!" /><div className="grow space-y-2.5"><div className="os h-6" style={{ width: `${l}%` }} /><div className="os h-4 w-1/3" /></div></div>)}
+          </div>
+        )}
+      </div>
+    );
   }
   if (state.status === 'error') {
     return (
@@ -156,7 +174,13 @@ export function Load<T>({ state, what, children }: { state: Async<T>; what: stri
       </div>
     );
   }
-  return <>{children(state.data as T)}</>;
+  // Déjà en mémoire : le contenu s'affiche tout de suite, sans effet
+  return <Arrivee lent={Date.now() - debut.current > 150}>{children(state.data as T)}</Arrivee>;
+}
+
+function Arrivee({ lent, children }: { lent: boolean; children: React.ReactNode }) {
+  const [effet] = useState(lent);
+  return <div className={effet ? 'arrive' : undefined}>{children}</div>;
 }
 
 export function NotFound({ what = 'Cette page', to = '/', label = "Revenir à l'accueil" }: { what?: string; to?: string; label?: string }) {
@@ -254,35 +278,70 @@ export function Facts({ items }: { items: [React.ReactNode, React.ReactNode, Luc
 
 export function SaveButton({ item }: { item: Saved }) {
   const isSaved = useSaved().some((s) => s.kind === item.kind && s.id === item.id);
+  const [eclat, setEclat] = useState(0);
   return (
-    <button type="button" className="btn" aria-pressed={isSaved} onClick={() => toggleSaved(item)}>
-      <Bookmark className="h-5 w-5" fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" />
+    <button type="button" className="btn relative" aria-pressed={isSaved} onClick={() => { if (!isSaved) setEclat((n) => n + 1); toggleSaved(item); }}>
+      <span className="relative">
+        <MarquePage plein={isSaved} />
+        {isSaved && !!eclat && <span key={eclat} aria-hidden="true" className="eclat">{[0, 60, 120, 180, 240, 300].map((a) => <i key={a} style={{ '--a': `${a}deg` } as React.CSSProperties} />)}</span>}
+      </span>
       {isSaved ? 'Enregistré' : 'Enregistrer'}
     </button>
   );
 }
 
+// Le menu de partage sort du bouton. WhatsApp d'abord : c'est là que les élèves s'envoient les liens.
 export function ShareButton({ title }: { title: string }) {
   const [message, setMessage] = useState('');
+  const id = useId();
+  const menu = useRef<HTMLDivElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
   const timer = useRef<number>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const share = async () => {
-    const url = window.location.origin + window.location.pathname;
-    try {
-      if (navigator.share) { await navigator.share({ title, url }); return; }
-      await navigator.clipboard.writeText(url);
-      setMessage('Lien copié');
-    } catch (err) {
-      if ((err as Error).name === 'AbortError') return;
-      setMessage('Copie le lien dans la barre d’adresse');
-    }
+  useEffect(() => {
+    const ferme = () => menu.current?.matches(':popover-open') && menu.current.hidePopover();
+    window.addEventListener('scroll', ferme, { passive: true });
+    window.addEventListener('resize', ferme);
+    return () => { window.clearTimeout(timer.current); window.removeEventListener('scroll', ferme); window.removeEventListener('resize', ferme); };
+  }, []);
+  const url = window.location.origin + window.location.pathname;
+  const ferme = () => menu.current?.hidePopover();
+  const copier = async () => {
+    ferme();
+    try { await navigator.clipboard.writeText(url); setMessage('Lien copié'); } catch { setMessage('Copie le lien dans la barre d’adresse'); }
+    window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setMessage(''), 4000);
   };
+  const place = () => {
+    const b = bouton.current!.getBoundingClientRect(), m = menu.current!;
+    const sous = b.bottom + 8 + 230 < window.innerHeight;
+    m.style.left = `${Math.max(12, Math.min(b.left, window.innerWidth - 276))}px`;
+    m.style.top = sous ? `${b.bottom + 8}px` : 'auto';
+    m.style.bottom = sous ? 'auto' : `${window.innerHeight - b.top + 8}px`;
+  };
+  const entrees: [string, LucideIcon, string | (() => void)][] = [
+    ['WhatsApp', MessageCircle, `https://wa.me/?text=${encodeURIComponent(`${title} : ${url}`)}`],
+    ['Facebook', Facebook, `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
+    ['Copier le lien', LinkIcon, copier],
+    ...('share' in navigator ? [['Autre application', Share2, () => { ferme(); navigator.share({ title, url }).catch(() => { /* fermé sans partager */ }); }] as [string, LucideIcon, () => void]] : []),
+  ];
   return (
-    <button type="button" className="btn" onClick={share}>
-      {message ? <Check className="h-5 w-5" aria-hidden="true" /> : <Share2 className="h-5 w-5" aria-hidden="true" />}
-      <span aria-live="polite">{message || 'Partager'}</span>
-    </button>
+    <>
+      <button ref={bouton} type="button" className="btn" popoverTarget={id}>
+        {message ? <Coche /> : <Share2 className="h-5 w-5" aria-hidden="true" />}
+        <span aria-live="polite">{message || 'Partager'}</span>
+      </button>
+      <div ref={menu} id={id} popover="auto" className="menu" aria-label="Partager" onBeforeToggle={(e) => e.newState === 'open' && place()}>
+        <ul>
+          {entrees.map(([nom, Icon, action], i) => (
+            <li key={nom} style={{ '--i': i } as React.CSSProperties}>
+              {typeof action === 'string'
+                ? <a href={action} target="_blank" rel="noreferrer" onClick={ferme}><Icon className="h-5 w-5 text-accent-text" aria-hidden="true" />{nom}</a>
+                : <button type="button" onClick={action}><Icon className="h-5 w-5 text-accent-text" aria-hidden="true" />{nom}</button>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }
 
