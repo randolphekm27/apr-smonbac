@@ -3,6 +3,7 @@ import { ArrowRight, Bookmark, Check, ChevronDown, Image as ImageIcon, Info, Sha
 import { Async } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
 import { Link } from '../lib/router';
+import { Carte } from './Carte';
 import { Saved, toggleSaved, useSaved } from '../lib/storage';
 
 // Le logo : trois marches qui montent.
@@ -23,11 +24,14 @@ export function Marches({ className = '' }: { className?: string }) {
   );
 }
 
-// L'icône du domaine
+// L'icône du domaine, avec une teinte douce pour s'y retrouver
+const TEINTES: Partial<Record<DomaineEtude, string>> = {
+  sante: 'corail', agriculture: 'emeraude', environnement: 'emeraude', economie: 'safran', langues: 'corail', sport: 'safran',
+};
 export function DomainIcon({ domaine, className = 'h-12 w-12' }: { domaine: DomaineEtude; className?: string }) {
   const Icon = DOMAINES_ETUDE[domaine].icon;
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-soft text-accent-text ${className}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl text-accent-text tone tone-${TEINTES[domaine] || 'indigo'} ${className}`}>
       <Icon className="h-1/2 w-1/2" strokeWidth={1.75} />
     </span>
   );
@@ -39,15 +43,15 @@ export function Go() {
 
 export type Crumb = { label: string; to: string };
 
-// Haut de page, sobre : le titre d'abord. Un domaine ajoute son icône.
-export function PageHead({ title, intro, crumbs, domaine, image, children }: {
-  title: string; intro?: React.ReactNode; crumbs?: Crumb[]; domaine?: DomaineEtude; image?: React.ReactNode; children?: React.ReactNode;
+// Haut de page : le titre, et une photo. `villes` pose la carte du Bénin dans un coin de la photo.
+export function PageHead({ title, intro, crumbs, domaine, photo, villes, children }: {
+  title: string; intro?: React.ReactNode; crumbs?: Crumb[]; domaine?: DomaineEtude; photo?: string; villes?: string[]; children?: React.ReactNode;
 }) {
   return (
     <header className="relative isolate mb-10 overflow-hidden bg-surface md:mb-14">
-      {!image && <Marches className="absolute right-0 bottom-0 -z-10 hidden h-4/5 text-soft md:block" />}
-      <div className="wrap flex items-center gap-10">
-        <div className="min-w-0 grow py-9 md:py-16">
+      {!photo && <Marches className="absolute right-0 bottom-0 -z-10 hidden h-4/5 text-soft md:block" />}
+      <div className={`wrap ${photo ? 'grid md:grid-cols-[1.25fr_1fr] md:items-center md:gap-12 lg:gap-16' : ''}`}>
+        <div className={`min-w-0 ${photo ? 'py-7 md:py-14' : 'py-9 md:py-16'}`}>
           {crumbs && (
             <nav aria-label="Fil d’Ariane" className="mb-3 text-base">
               <ol className="flex flex-wrap items-center gap-x-2">
@@ -65,7 +69,13 @@ export function PageHead({ title, intro, crumbs, domaine, image, children }: {
           {intro && <div className="mt-4 max-w-2xl text-xl leading-snug">{intro}</div>}
           {children}
         </div>
-        {image && <div className="hidden h-72 shrink-0 items-center md:flex">{image}</div>}
+        {photo && (
+          <div className="relative order-first mt-4 h-48 overflow-hidden rounded-3xl min-[30rem]:h-60 md:order-none md:my-8 md:h-auto md:max-h-104 md:min-h-80 md:self-stretch md:rounded-[2rem]">
+            <img src={photo} alt="" width="900" height="640" className="absolute inset-0 h-full w-full object-cover" />
+            <Marches className="absolute right-0 bottom-0 h-1/3 text-accent" />
+            {!!villes?.length && <div className="absolute top-3 left-3 rounded-2xl bg-bg p-2.5 md:top-4 md:left-4 md:p-3.5"><Carte villes={villes} rayon={26} className="h-20 md:h-32" /></div>}
+          </div>
+        )}
       </div>
     </header>
   );

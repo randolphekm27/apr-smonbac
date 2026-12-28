@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { OFFICIAL_PORTAL } from '../brand';
 import { Mot } from '../components/Mot';
 import { MoreLink, Notice, PageHead, Section } from '../components/ui';
+import { PHOTOS } from '../lib/photos';
 import { useTitle } from '../lib/router';
 
 const REGIMES = [
@@ -26,7 +27,7 @@ export default function Bourses() {
   useTitle('Bourses');
   return (
     <>
-      <PageHead title="Bourses et aides aux études" intro={<>La <Mot m="bourse">bourse</Mot> va aux mieux <Mot m="classement">classés</Mot> de chaque filière. Pas de dossier à déposer.</>} />
+      <PageHead photo={PHOTOS.diplomes} title="Bourses et aides aux études" intro={<>La <Mot m="bourse">bourse</Mot> va aux mieux <Mot m="classement">classés</Mot> de chaque filière. Pas de dossier à déposer.</>} />
       <div className="wrap">
         <div className="grid gap-4 md:grid-cols-3">
           {REGIMES.map((r, i) => (

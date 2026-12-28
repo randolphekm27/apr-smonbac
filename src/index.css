@@ -123,15 +123,18 @@
   .cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .row:has(.cover:focus-visible), .card:has(.cover:focus-visible) { outline: 3px solid var(--accent-text); outline-offset: 3px; }
   .cover:focus-visible { outline: none; }
+  .zoom { transition: transform .6s var(--ease-out-expo); }
+  .card:hover .zoom { transform: scale(1.04); }
   .go { transition: transform .35s var(--ease-out-expo); }
   :is(.row, .card):hover .go { transform: translateX(5px); }
 
   /* Teintes douces, pour distinguer sans crier */
   .tone { background: var(--tone, var(--surface)); }
+  .tone-indigo { --tone: var(--soft); }
   .tone-corail { --tone: #ffe8e1; }
   .tone-safran { --tone: #fff1cf; }
   .tone-emeraude { --tone: #dcf3ea; }
-  :root[data-theme="dark"] .tone { --tone: var(--surface); }
+  :root[data-theme="dark"] .tone { --tone: var(--soft); }
 
   .prose > * + * { margin-top: .9rem; }
   .prose h3 { margin-top: 1.75rem; }

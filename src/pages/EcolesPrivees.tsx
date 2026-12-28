@@ -4,6 +4,7 @@ import { DomainIcon, Filters, Notice, PageHead, Select, Tabs } from '../componen
 import { DIPLOMES, ECOLES_PRIVEES } from '../content/prives';
 import { matches, plural } from '../lib/data';
 import { DomaineEtude, domaineDe, DOMAINES_ETUDE } from '../lib/domaines';
+import { PHOTOS } from '../lib/photos';
 import { setQuery, useLocation, useTitle } from '../lib/router';
 
 const PAGE = 20;
@@ -36,7 +37,7 @@ export default function EcolesPrivees() {
 
   return (
     <>
-      <PageHead title="Écoles privées" intro="Toutes les écoles privées du guide officiel et leurs filières." />
+      <PageHead photo={PHOTOS.classe} title="Écoles privées" intro="Toutes les écoles privées du guide officiel et leurs filières." />
       <div className="wrap pb-10">
         <EcoleTabs current="privees" />
         <form role="search" onSubmit={(e) => e.preventDefault()} className="card space-y-4 p-4 md:p-6">
