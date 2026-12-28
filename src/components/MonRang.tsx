@@ -10,10 +10,10 @@ export function MonRang({ bourses, aides, concours }: { bourses: number; aides: 
   const ton = { bourse: 'emeraude', aide: 'safran', payant: 'corail' }[cas];
   return (
     <div className="card p-6 md:p-10">
-      <h3 className="text-2xl font-extrabold md:text-3xl">Et si c’était toi ?</h3>
+      <h3 className="text-2xl font-bold md:text-3xl">Et si c’était toi ?</h3>
       <p className="mt-2 max-w-2xl">Déplace le curseur pour choisir ton rang {concours ? 'au concours' : 'au classement'}.</p>
       <label className="mt-6 block">
-        <span className="font-display text-4xl font-extrabold tracking-tight">{rang === 1 ? '1er' : `${rang}e`}</span>
+        <span className="font-display text-4xl font-bold tracking-tight">{rang === 1 ? '1er' : `${rang}e`}</span>
         <input type="range" min={1} max={max} value={rang} onChange={(e) => setRang(Number(e.target.value))} aria-label={`Ton rang ${concours ? 'au concours' : 'au classement'}`} className="rang mt-3 block w-full" />
       </label>
       <div aria-hidden="true" className="mt-2 flex h-4 overflow-hidden rounded-full bg-corail">

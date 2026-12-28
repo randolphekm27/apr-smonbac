@@ -11,7 +11,7 @@ export default function Concours() {
   const state = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead domaine="droit" title="Filières sur concours" intro={<>Pour ces filières, tu passes un <Mot m="concours">concours</Mot> : des épreuves où seuls les meilleurs sont pris.</>} />
+      <PageHead title="Filières sur concours" intro={<>Pour ces filières, tu passes un <Mot m="concours">concours</Mot> : des épreuves où seuls les meilleurs sont pris.</>} />
       <div className="wrap">
         <Notice title="Où trouver les dates ?">
           Elles changent chaque année. Tu choisis tes filières sur <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, puis tu t’inscris au concours auprès de l’établissement ou sur e-Services Bénin.

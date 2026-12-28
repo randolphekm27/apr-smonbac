@@ -7,18 +7,18 @@ export type DomaineEtude =
   | 'sante' | 'numerique' | 'ingenierie' | 'agriculture' | 'economie' | 'droit'
   | 'langues' | 'humaines' | 'sciences' | 'environnement' | 'sport';
 
-export const DOMAINES_ETUDE: Record<DomaineEtude, { label: string; icon: LucideIcon; tone: string }> = {
-  sante: { label: 'Santé', icon: HeartPulse, tone: 'corail' },
-  numerique: { label: 'Informatique et numérique', icon: Cpu, tone: 'indigo' },
-  ingenierie: { label: 'Génie et technique', icon: HardHat, tone: 'safran' },
-  agriculture: { label: 'Agriculture et alimentation', icon: Sprout, tone: 'emeraude' },
-  economie: { label: 'Économie et gestion', icon: TrendingUp, tone: 'indigo' },
-  droit: { label: 'Droit et administration', icon: Scale, tone: 'nuit' },
-  langues: { label: 'Langues, arts et médias', icon: Languages, tone: 'corail' },
-  humaines: { label: 'Sciences humaines et éducation', icon: Users, tone: 'safran' },
-  sciences: { label: 'Sciences', icon: Atom, tone: 'nuit' },
-  environnement: { label: 'Eau, énergie et environnement', icon: Leaf, tone: 'emeraude' },
-  sport: { label: 'Sport et animation', icon: Dumbbell, tone: 'corail' },
+export const DOMAINES_ETUDE: Record<DomaineEtude, { label: string; icon: LucideIcon }> = {
+  sante: { label: 'Santé', icon: HeartPulse },
+  numerique: { label: 'Informatique et numérique', icon: Cpu },
+  ingenierie: { label: 'Génie et technique', icon: HardHat },
+  agriculture: { label: 'Agriculture et alimentation', icon: Sprout },
+  economie: { label: 'Économie et gestion', icon: TrendingUp },
+  droit: { label: 'Droit et administration', icon: Scale },
+  langues: { label: 'Langues, arts et médias', icon: Languages },
+  humaines: { label: 'Sciences humaines et éducation', icon: Users },
+  sciences: { label: 'Sciences', icon: Atom },
+  environnement: { label: 'Eau, énergie et environnement', icon: Leaf },
+  sport: { label: 'Sport et animation', icon: Dumbbell },
 };
 
 // La base n'a pas de colonne « domaine » : on le déduit du nom. La première règle qui correspond gagne.

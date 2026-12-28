@@ -3,9 +3,9 @@
 export const BRAND = {
   name: 'ScolaBac',
   court: 'Scola', // le nom qu'on dit, et le début du logo
-  tagline: 'Trouve ton école, ta filière, ton métier',
+  tagline: 'Quelle filière, pour quel métier ?',
   description:
-    "ScolaBac t’aide à t’orienter après le bac au Bénin : les universités, les écoles, les filières, comment y entrer et les métiers possibles.",
+    "On t’explique les débouchés des filières au Bénin : ce que tu apprends, comment tu entres, combien ça coûte et ce que tu peux devenir.",
 };
 
 // Portail officiel du ministère : ce n'est PAS notre site.
