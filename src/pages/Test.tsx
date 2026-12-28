@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { DomainTile } from '../components/cards';
-import { DOMAINE_FOND, Objet } from '../components/Dessins';
-import { PageHead } from '../components/ui';
+import { DomainIcon, PageHead } from '../components/ui';
 import { loadMajors, useAsync } from '../lib/data';
 import { DomaineEtude } from '../lib/domaines';
 import { useTitle } from '../lib/router';
@@ -34,7 +33,7 @@ export default function Test() {
 
   return (
     <>
-      <PageHead domaine={top[0] ?? 'humaines'} title="Qu’est-ce qui te ressemble ?" intro="Cinq questions, aucune mauvaise réponse. C’est une piste pour commencer, pas une décision." />
+      <PageHead title="Qu’est-ce qui te ressemble ?" intro="Cinq questions, aucune mauvaise réponse. C’est une piste pour commencer, pas une décision." />
       <div className="wrap pb-6">
         {question ? (
           <div className="mx-auto max-w-3xl">
@@ -45,7 +44,7 @@ export default function Test() {
               {question.r.map(([texte, d], i) => (
                 <li key={texte}>
                   <button type="button" onClick={() => setReponses([...reponses, i])} className="card flex w-full items-center gap-4 p-3 text-left text-xl leading-snug font-semibold transition-[background-color,transform] duration-200 hover:bg-soft active:scale-[.98]">
-                    <span style={{ background: DOMAINE_FOND[d].fond }} className="block h-16 w-16 shrink-0 rounded-2xl p-1.5"><Objet domaine={d} className="h-full w-full" /></span>
+                    <DomainIcon domaine={d} />
                     {texte}
                   </button>
                 </li>

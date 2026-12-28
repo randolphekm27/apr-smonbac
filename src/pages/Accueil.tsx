@@ -1,161 +1,272 @@
 import React, { useState } from 'react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { Carte, villesDe } from '../components/Carte';
 import { DomainTile } from '../components/cards';
-import { Carte, Lagune, villesDe } from '../components/Dessins';
-import { Escalier } from '../components/Escalier';
 import { Mot } from '../components/Mot';
-import { Go, MoreLink, ProjectBanner, Section } from '../components/ui';
+import { DomainIcon, Go, Marches, MoreLink } from '../components/ui';
 import { BRAND, OFFICIAL_PORTAL } from '../brand';
+import { METIERS } from '../content/metiers';
 import { ECOLES_PRIVEES } from '../content/prives';
-import { IDEAS } from '../content/ideas';
+import bacheliers from '../images/bacheliers.webp';
+import btp from '../images/btp.webp';
+import journaliste from '../images/journaliste.webp';
+import poissons from '../images/poissons.webp';
+import sageFemme from '../images/sage-femme.webp';
 import { BACS, loadMajors, loadUniversities, plural, useAsync } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE, sigleUniversite } from '../lib/domaines';
-import { loadProjects } from '../lib/projects';
 import { Link, navigate, urls, useTitle } from '../lib/router';
-import { Pause, Play } from 'lucide-react';
-import { IdeaTile, ProjectTile } from './Projets';
 
-// Métier → mot qui retrouve la filière dans la liste
-const METIERS = [
-  ['sage-femme', 'obstétricales'], ['journaliste', 'journalisme'], ['architecte', 'architecture'], ['développeur', 'génie logiciel'],
-  ['pharmacienne', 'pharmacie'], ['juriste', 'droit'], ['kiné', 'kinésithérapie'], ['comptable', 'comptab'], ['forestier', 'foresterie'],
-  ['banquière', 'banque'], ['cinéaste', 'cinéma'], ['infirmier', 'infirmi'], ['prof d’anglais', 'anglais'], ['statisticienne', 'statisti'],
-];
+const DOMAINES = Object.keys(DOMAINES_ETUDE) as DomaineEtude[];
+const chercher = (mot: string) => `/filieres?q=${encodeURIComponent(mot)}`;
+
 const QUESTIONS = [
-  ['/bourses', 'Qui a la bourse, et qui paie ?'],
-  ['/concours', 'Quelles filières ont un concours ?'],
-  ['/guides', 'Comment se passe le classement ?'],
-  ['/stages', 'Où trouver un premier stage ?'],
+  ['filieres', 'Quelles filières existent ?'],
+  ['debouches', 'Quels sont les débouchés ?'],
+  ['mon-bac', 'Que faire avec mon bac ?'],
+  ['entrer', 'Comment on entre ?'],
+  ['cout', 'Combien ça coûte ?'],
+  ['ou', 'Où étudier ?'],
 ];
+const PORTRAITS = [
+  [sageFemme, 'Sage-femme', 'Sciences obstétricales', 'obstétricales'],
+  [btp, 'Cheffe de chantier', 'Génie civil', 'génie civil'],
+  [journaliste, 'Journaliste', 'Journalisme', 'journalisme'],
+  [poissons, 'Producteur de poissons', 'Aquaculture', 'aquaculture'],
+];
+const COUTS = [
+  ['emeraude', 'Bourse', 'Tu ne paies rien', 'Pour les mieux classés. L’État te verse aussi une allocation.'],
+  ['safran', 'Aide / FPP', 'Tu paies une partie', 'Pour ceux classés juste après. L’État paie le reste.'],
+  ['corail', 'Titre payant', 'Tu paies tout', 'Pour les suivants, s’il reste des places.'],
+];
+
+// Une question d'étudiant, sa réponse courte, puis le détail
+function Question({ id, titre, reponse, lien, fond, children }: { id: string; titre: string; reponse: React.ReactNode; lien?: React.ReactNode; fond?: boolean; children: React.ReactNode }) {
+  return (
+    <section id={id} className={`-scroll-mt-22 py-14 md:py-20 ${fond ? 'bg-surface' : ''}`}>
+      <div className="wrap">
+        <div className="mb-8 max-w-3xl md:mb-10">
+          <h2>{titre}</h2>
+          <p className="mt-3 text-xl leading-snug text-muted">{reponse}</p>
+        </div>
+        {children}
+        {lien && <div className="mt-7">{lien}</div>}
+      </div>
+    </section>
+  );
+}
 
 export default function Accueil() {
   useTitle();
   const [q, setQ] = useState('');
   const [bac, setBac] = useState('');
-  const [pause, setPause] = useState('pause' in document.documentElement.dataset);
-  const [survol, setSurvol] = useState('');
+  const [serie, setSerie] = useState('D');
+  const [domaine, setDomaine] = useState<DomaineEtude>('sante');
   const majors = useAsync(loadMajors, []);
   const universities = useAsync(loadUniversities, []);
-  const projects = useAsync(() => loadProjects(3), []);
 
-  const counts = new Map<DomaineEtude, number>();
-  majors.data?.forEach((m) => counts.set(m.domaine, (counts.get(m.domaine) || 0) + 1));
-  const domaines = (Object.keys(DOMAINES_ETUDE) as DomaineEtude[]).filter((d) => counts.has(d))
-    .sort((a, b) => Number(b === 'agriculture') - Number(a === 'agriculture')); // la grande tuile ouvre la grille
-  const places = (universities.data || []).filter((u) => villesDe(u.ville).length);
+  const compter = (liste = majors.data || []) => {
+    const n = new Map<DomaineEtude, number>();
+    liste.forEach((m) => n.set(m.domaine, (n.get(m.domaine) || 0) + 1));
+    return n;
+  };
+  const total = majors.data?.length;
+  const counts = compter();
+  const ouvertes = majors.data?.filter((m) => m.bacs.includes(serie)) || [];
+  const parDomaine = [...compter(ouvertes)].sort((a, b) => b[1] - a[1]);
+  const concours = majors.data?.filter((m) => m.mode_entree === 'Concours').length;
+  const places = (universities.data || []).filter((u) => villesDe(u.ville).length)
+    .map((u) => ({ ...u, filieres: majors.data?.filter((m) => m.university?.slug === u.slug).length || 0 }))
+    .sort((a, b) => b.filieres - a.filieres);
 
   return (
     <>
-      <section className="bande flex flex-col lg:h-[40rem] xl:h-[47.5rem] xl:max-h-[max(40rem,calc(100dvh-4.5rem))]">
-        <div className="wrap pointer-events-none relative z-10 pt-9 md:pt-16">
-          <div className="pointer-events-auto max-w-[33rem]">
-            <h1 className="text-[clamp(2.9rem,13vw,4.75rem)] leading-[0.95]">Tu as ton bac. Et après ?</h1>
-            <p className="mt-5 max-w-md text-xl leading-snug">Bienvenue sur {BRAND.court}. Trouve ta <Mot m="filiere">filière</Mot>, l’école où l’apprendre et le métier au bout.</p>
-            <form
-              role="search"
-              className="mt-7 grid gap-2 rounded-[1.75rem] bg-white p-2.5 text-[#14173f] sm:grid-cols-[9.5rem_1fr]"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const p = new URLSearchParams({ ...(q.trim() && { q: q.trim() }), ...(bac && { bac }) });
-                navigate(`/filieres${p.size ? `?${p}` : ''}`);
-              }}
-            >
-              <label className="rounded-2xl px-3 pt-2 focus-within:bg-[#dfe1ff] focus-within:outline-2 focus-within:outline-[#3a45f0] hover:bg-[#f0f1fd]">
-                <span className="block text-base leading-none">J’ai un bac</span>
-                <select value={bac} onChange={(e) => setBac(e.target.value)} className="h-10 w-full bg-transparent text-xl font-bold outline-none">
-                  <option value="">Tous</option>
-                  {BACS.map((b) => <option key={b}>{b}</option>)}
-                </select>
-              </label>
-              <label className="rounded-2xl px-3 pt-2 focus-within:bg-[#dfe1ff] focus-within:outline-2 focus-within:outline-[#3a45f0] hover:bg-[#f0f1fd]">
-                <span className="block text-base leading-none">Je m’intéresse à</span>
-                <input id="recherche-accueil" type="search" className="h-10 w-full bg-transparent text-xl font-bold outline-none placeholder:font-medium placeholder:text-[#4d5278]" placeholder="droit, santé, EPAC…" value={q} onChange={(e) => setQ(e.target.value)} />
-              </label>
-              <button type="submit" className="h-14 rounded-[1.25rem] bg-[#14173f] text-lg font-bold text-white transition-colors hover:bg-[#2a33c4] sm:col-span-2">Trouver ma filière</button>
-            </form>
-          </div>
-        </div>
-        <div className="relative -mt-10 h-[23rem] sm:h-[28rem] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
-          <Lagune className="absolute right-0 bottom-0 h-full lg:h-[76%] xl:h-full w-auto max-w-none" />
-          <button
-            type="button" aria-pressed={pause} className="btn absolute bottom-3 left-4 z-10 h-12 w-12 p-0! motion-reduce:hidden md:left-8" aria-label="Arrêter les animations" title={pause ? 'Relancer les animations' : 'Arrêter les animations'}
-            onClick={() => {
-              document.documentElement.toggleAttribute('data-pause', !pause);
-              try { pause ? localStorage.removeItem('pause') : localStorage.setItem('pause', '1'); } catch { /* stockage indisponible */ }
-              setPause(!pause);
+      <section className="wrap grid items-center gap-10 pt-8 pb-12 md:pt-12 md:pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div>
+          <h1>Quelle filière, pour quel métier ?</h1>
+          <p className="mt-5 max-w-xl text-xl leading-snug text-muted">
+            On t’explique les <Mot m="debouche">débouchés</Mot> des filières au Bénin : ce que tu apprends, comment tu entres, et ce que tu peux devenir.
+          </p>
+          <form
+            role="search"
+            className="mt-8 grid max-w-xl gap-4 rounded-3xl bg-surface p-4 sm:grid-cols-[10rem_1fr] md:p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const p = new URLSearchParams({ ...(q.trim() && { q: q.trim() }), ...(bac && { bac }) });
+              navigate(`/filieres${p.size ? `?${p}` : ''}`);
             }}
-          >{pause ? <Play className="h-5 w-5" aria-hidden="true" /> : <Pause className="h-5 w-5" aria-hidden="true" />}</button>
+          >
+            <label>
+              <span className="mb-1.5 block font-semibold">Ton bac</span>
+              <select value={bac} onChange={(e) => setBac(e.target.value)} className="field">
+                <option value="">Tous les bacs</option>
+                {BACS.map((b) => <option key={b}>{b}</option>)}
+              </select>
+            </label>
+            <label>
+              <span className="mb-1.5 block font-semibold">Ce qui t’intéresse</span>
+              <input id="recherche-accueil" type="search" className="field" placeholder="Droit, santé, EPAC…" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+            <button type="submit" className="btn btn-full min-h-13! sm:col-span-2">Voir les filières</button>
+          </form>
+        </div>
+        <div className="relative isolate h-76 overflow-hidden rounded-[2rem] bg-accent sm:h-[30rem] lg:h-[32rem]">
+          <Marches className="absolute right-0 bottom-0 -z-10 h-full text-white/12" />
+          <img src={bacheliers} alt="Deux bacheliers souriants, leurs cahiers à la main" width="1000" height="1103" fetchPriority="high" className="absolute inset-x-0 top-[5%] w-full" />
         </div>
       </section>
 
-      <div className="wrap">
-        <p className="mt-6 rounded-2xl bg-soft px-5 py-4 md:mt-8">
-          <strong>{BRAND.court} est un site indépendant du ministère.</strong> Ici, tu te renseignes. Pour faire tes vœux, va sur{' '}
-          <a className="font-semibold underline underline-offset-4 hover:decoration-2" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, le site officiel.
-        </p>
-        {!!domaines.length && (
-          <Section title="Qu’est-ce qui t’attire ?" action={<MoreLink to="/filieres">{`Voir les ${majors.data!.length} filières`}</MoreLink>}>
-            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-              {domaines.map((d) => <DomainTile key={d} domaine={d} count={counts.get(d)!} large={d === 'agriculture'} />)}
-            </ul>
-            <Link to="/test" className="btn btn-full mt-6 w-full sm:w-auto">Je ne sais pas encore : faire le petit test</Link>
-          </Section>
-        )}
+      <nav aria-label="Les questions de cette page" className="wrap pb-6 md:pb-10">
+        <p className="mb-3 font-display text-xl font-bold">Va droit à ta question</p>
+        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {QUESTIONS.map(([id, question]) => (
+            <li key={id}><a href={`#${id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-5 font-semibold transition-colors hover:bg-soft">{question}<ArrowDown className="h-5 w-5 shrink-0 text-accent-text" aria-hidden="true" /></a></li>
+          ))}
+        </ul>
+      </nav>
 
-        <Section title="Du bac au métier" action={<MoreLink to="/guides">Tous les mots expliqués</MoreLink>}><Escalier /></Section>
+      <Question
+        id="filieres" titre="Quelles filières existent ?"
+        reponse={<>{total ? `Il y a ${total} filières dans le public, ` : 'Les filières du public sont '}rangées ici en {DOMAINES.length} domaines. Commence par celui qui t’attire.</>}
+        lien={<Link to="/test" className="btn">Tu ne sais pas encore ? Fais le petit test</Link>}
+      >
+        <ul className="grid gap-2.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          {DOMAINES.map((d) => <DomainTile key={d} domaine={d} count={counts.get(d)}>{METIERS[d].apprend}</DomainTile>)}
+          <li className="card flex flex-col bg-accent! p-5 text-white md:p-6">
+            <h3><Link to="/filieres" className="cover">Voir toutes les filières</Link></h3>
+            <p className="mt-1.5">Avec une recherche par bac, par université et par mode d’entrée.</p>
+            <ArrowRight className="go mt-auto hidden h-6 w-6 sm:block" aria-hidden="true" />
+          </li>
+        </ul>
+      </Question>
 
-        <Section title="Tu veux devenir…">
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 font-display text-[clamp(1.75rem,4.6vw,3.5rem)] leading-tight font-extrabold tracking-tight md:gap-x-8">
-            {METIERS.map(([metier, mot]) => (
-              <li key={metier}><Link to={`/filieres?q=${encodeURIComponent(mot)}`} className="text-accent-text decoration-[0.09em] underline-offset-[0.14em] hover:underline">{metier}</Link></li>
+      <Question
+        id="debouches" fond titre="Quels sont les débouchés ?"
+        reponse="Un débouché, c’est un métier possible après tes études. Choisis un domaine et regarde où mène chaque filière."
+        lien={<MoreLink to={`/filieres?domaine=${domaine}`}>{`Toutes les filières : ${DOMAINES_ETUDE[domaine].label}`}</MoreLink>}
+      >
+        <ul className="mb-10 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {PORTRAITS.map(([img, metier, filiere, mot]) => (
+            <li key={metier} className="relative overflow-hidden rounded-3xl bg-bg has-[.cover:focus-visible]:outline-3 has-[.cover:focus-visible]:outline-accent-text">
+              <img src={img} alt="" width="640" height="798" loading="lazy" className="aspect-square w-full object-cover object-[50%_12%]" />
+              <div className="p-4 md:p-5">
+                <h3 className="leading-tight hyphens-auto">{metier}</h3>
+                <p className="mt-1 text-muted">Filière : <Link to={chercher(mot)} className="cover text-accent-text underline underline-offset-4">{filiere}</Link></p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="grid items-start gap-5 lg:grid-cols-[20rem_1fr] lg:gap-8">
+          <label className="lg:hidden">
+            <span className="mb-1.5 block font-semibold">Choisis un domaine</span>
+            <select className="field" value={domaine} onChange={(e) => setDomaine(e.target.value as DomaineEtude)}>
+              {DOMAINES.map((d) => <option key={d} value={d}>{DOMAINES_ETUDE[d].label}</option>)}
+            </select>
+          </label>
+          <ul className="hidden gap-1 lg:grid">
+            {DOMAINES.map((d) => (
+              <li key={d}><button type="button" aria-pressed={d === domaine} onClick={() => setDomaine(d)} className="min-h-12 w-full rounded-2xl px-4 text-left font-semibold transition-colors hover:bg-soft aria-pressed:bg-accent aria-pressed:text-white">{DOMAINES_ETUDE[d].label}</button></li>
             ))}
           </ul>
-        </Section>
-      </div>
-
-      {!!places.length && (
-        <section className="bande mt-10" style={{ '--fond': '#8fd6e6', '--encre': '#14173f', '--fond-texte': '#fff' } as React.CSSProperties}>
-          <div className="wrap grid gap-x-16 pt-12 md:grid-cols-[1.25fr_1fr] md:pt-16">
-            <div className="pb-8 md:pb-16">
-              <h2>Où étudier au Bénin</h2>
-              <ul className="mt-6">
-                {places.map((u) => (
-                  <li key={u.id} onPointerEnter={() => setSurvol(u.ville || '')} onPointerLeave={() => setSurvol('')} onFocus={() => setSurvol(u.ville || '')} onBlur={() => setSurvol('')} className="relative -mx-3 flex items-center justify-between gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-white/45 has-[.cover:focus-visible]:outline-3">
-                    <div>
-                      <h3 className="text-2xl font-extrabold md:text-3xl"><Link to={urls.university(u.slug)} className="cover">{sigleUniversite(u.slug)}<span className="sr-only">, {u.nom}</span></Link></h3>
-                      <p>{u.ville?.replace(/ \/ /g, ', ')}</p>
-                    </div>
-                    <span className="shrink-0 font-semibold">{Number(u.stats_ecoles) ? plural(Number(u.stats_ecoles), 'école') : ''}</span>
-                  </li>
-                ))}
-              </ul>
-              <Link to="/ecoles-privees" className="btn mt-6">{ECOLES_PRIVEES.length} écoles privées</Link>
+          <div aria-live="polite" className="rounded-3xl bg-bg p-5 md:p-9">
+            <div className="flex items-center gap-4">
+              <DomainIcon domaine={domaine} />
+              <div><h3 className="text-2xl">{DOMAINES_ETUDE[domaine].label}</h3><p className="text-muted">{METIERS[domaine].apprend}</p></div>
             </div>
-            <Carte actives={villesDe(survol)} villes={places.flatMap((u) => villesDe(u.ville))} className="mx-auto mb-10 h-100 self-center md:h-136" />
+            <ul className="mt-6 grid gap-1">
+              {METIERS[domaine].exemples.map(([filiere, mot, metiers]) => (
+                <li key={filiere} className="row grid items-center gap-x-6 py-3 md:grid-cols-[1fr_1.35fr_auto]">
+                  <p className="font-display text-lg leading-snug font-bold"><Link to={chercher(mot)} className="cover">{filiere}</Link></p>
+                  <p><span className="text-muted">Tu peux devenir </span>{metiers}</p>
+                  <span className="hidden md:block"><Go /></span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </section>
-      )}
+        </div>
+      </Question>
 
-      <div className="wrap">
-        <Section title="Avant de choisir">
-          <ul className="grid gap-x-12 md:grid-cols-2">
-            {QUESTIONS.map(([to, question]) => (
-              <li key={to} className="row flex items-center justify-between gap-4 py-4">
-                <h3 className="text-2xl md:text-3xl"><Link to={to} className="cover">{question}</Link></h3><Go />
+      <Question id="mon-bac" titre="Que faire avec mon bac ?" reponse="Chaque filière accepte certaines séries. Touche la tienne.">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Série de bac">
+          {BACS.map((b) => <button key={b} type="button" className="btn min-w-14" aria-pressed={b === serie} onClick={() => setSerie(b)}>{b}</button>)}
+        </div>
+        {majors.status === 'error' && <p role="alert" className="mt-8">La liste ne se charge pas. <button type="button" className="link" onClick={majors.retry}>Réessayer</button></p>}
+        {majors.status === 'loading' && <p role="status" className="mt-8 text-muted">Chargement…</p>}
+        {!!total && (
+          <div aria-live="polite" className="mt-9 grid gap-x-14 gap-y-7 lg:grid-cols-[20rem_1fr]">
+            <div>
+              <p className="font-display text-7xl leading-none font-bold tracking-tight text-accent-text">{ouvertes.length}</p>
+              <p className="mt-2 text-xl leading-snug">{ouvertes.length > 1 ? 'filières ouvertes' : 'filière ouverte'} avec {serie.startsWith("DEAT") ? "un DEAT" : serie.startsWith("DT") ? "un DT ou un autre bac technique" : `un bac ${serie}`}</p>
+              <Link to={`/filieres?bac=${encodeURIComponent(serie)}`} className="btn btn-full mt-5">Voir ces filières</Link>
+            </div>
+            <ul className="grid content-start gap-x-10 sm:grid-cols-2">
+              {parDomaine.map(([d, n]) => (
+                <li key={d} className="row flex items-center gap-3 py-2">
+                  <DomainIcon domaine={d} className="h-10 w-10 rounded-xl!" />
+                  <Link to={`/filieres?${new URLSearchParams({ bac: serie, domaine: d })}`} className="cover grow font-semibold">{DOMAINES_ETUDE[d].label}</Link>
+                  <span className="pr-3 font-display text-xl font-bold">{n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Question>
+
+      <Question
+        id="entrer" fond titre="Comment on entre ?" reponse="Il y a deux chemins. Regarde lequel concerne ta filière avant de choisir."
+        lien={<p className="max-w-3xl">Dans les deux cas, tu choisis tes filières sur <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, le site officiel. {BRAND.court} est indépendant du ministère : ici, tu te renseignes.</p>}
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          {([
+            ['Par classement', total && concours && total - concours, 'Tes notes du bac décident. Les meilleures notes passent d’abord.', 'Tu n’as pas d’épreuve à passer.', '/guides', 'Comprendre le classement'],
+            ['Par concours', concours, 'Tu passes des épreuves. Il faut faire mieux que les autres, car les places sont comptées.', 'Tu t’inscris en plus auprès de l’école.', '/concours', 'Voir les filières sur concours'],
+          ] as const).map(([titre, n, texte, detail, to, lien]) => (
+            <div key={titre} className="flex flex-col items-start rounded-3xl bg-bg p-6 md:p-8">
+              <h3 className="text-2xl">{titre}</h3>
+              {!!n && <p className="mt-1 font-semibold text-accent-text">{plural(n, 'filière')}</p>}
+              <p className="mt-4">{texte}</p><p className="mt-1 mb-4">{detail}</p>
+              <span className="mt-auto"><MoreLink to={to}>{lien}</MoreLink></span>
+            </div>
+          ))}
+        </div>
+      </Question>
+
+      <Question id="cout" titre="Combien ça coûte ?" reponse="Dans le public, ça dépend de ton rang dans la filière. Il y a trois cas." lien={<MoreLink to="/bourses">Tout comprendre sur les bourses</MoreLink>}>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {COUTS.map(([ton, nom, paie, qui]) => (
+            <li key={nom} className={`tone tone-${ton} rounded-3xl p-6 md:p-8`}>
+              <p className="font-semibold">{nom}</p>
+              <h3 className="mt-1 text-2xl">{paie}</h3>
+              <p className="mt-3">{qui}</p>
+            </li>
+          ))}
+        </ul>
+      </Question>
+
+      <Question id="ou" fond titre="Où étudier ?" reponse="Dans une université publique, ou dans une école privée." lien={<MoreLink to="/orientation/universites">Toutes les universités et leurs écoles</MoreLink>}>
+        <div className="grid items-center gap-x-16 gap-y-8 md:grid-cols-[1fr_auto]">
+          <ul className="grid gap-1">
+            {places.map((u) => (
+              <li key={u.id} className="row flex items-center justify-between gap-4 py-3.5 hover:bg-soft!">
+                <div className="min-w-0">
+                  <h3><Link to={urls.university(u.slug)} className="cover">{u.nom}</Link></h3>
+                  <p className="text-muted">{sigleUniversite(u.slug) !== u.nom && `${sigleUniversite(u.slug)}, `}{u.ville?.replace(/ \/ /g, ', ')}</p>
+                </div>
+                <span className="shrink-0 font-semibold">{!!u.filieres && plural(u.filieres, 'filière')}</span>
               </li>
             ))}
+            <li className="row flex items-center justify-between gap-4 py-3.5 hover:bg-soft!">
+              <div><h3><Link to="/ecoles-privees" className="cover">Les écoles privées</Link></h3><p className="text-muted">Tu t’inscris directement auprès d’elles, et tu paies ta scolarité.</p></div>
+              <span className="shrink-0 font-semibold">{plural(ECOLES_PRIVEES.length, 'école')}</span>
+            </li>
           </ul>
-        </Section>
+          {!!places.length && <Carte villes={places.flatMap((u) => villesDe(u.ville))} className="mx-auto hidden h-120 md:block" />}
+        </div>
+      </Question>
 
-        {projects.data?.length ? (
-          <Section title="Des étudiants se lancent" action={<MoreLink to="/projets">Tous les projets</MoreLink>}>
-            <div className="grid gap-4 md:grid-cols-3">{projects.data.map((p) => <ProjectTile key={p.id} project={p} />)}</div>
-          </Section>
-        ) : (
-          <Section title="Une idée à lancer pendant tes études" action={<MoreLink to="/projets/idees">Toutes les idées</MoreLink>}>
-            <div className="grid gap-4 md:grid-cols-3">{IDEAS.slice(0, 3).map((idea) => <IdeaTile key={idea.slug} idea={idea} />)}</div>
-          </Section>
-        )}
-        <ProjectBanner>Tu as un projet ? Montre-le, sans créer de compte.</ProjectBanner>
+      <div className="wrap grid gap-4 pt-14 md:grid-cols-2 md:pt-20">
+        {[['/guides', 'Un mot te bloque ?', 'Licence, UFR, quota, FPP : chaque mot est expliqué simplement.'], ['/projets', 'Tu as une idée de projet ?', 'Trouve une idée à lancer pendant tes études, ou présente la tienne.']].map(([to, titre, texte]) => (
+          <div key={to} className="card flex items-center justify-between gap-5 p-6 md:p-8"><div><h3><Link to={to} className="cover">{titre}</Link></h3><p className="mt-1 text-muted">{texte}</p></div><Go /></div>
+        ))}
       </div>
     </>
   );

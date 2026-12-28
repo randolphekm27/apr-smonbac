@@ -26,7 +26,7 @@ export default function Bourses() {
   useTitle('Bourses');
   return (
     <>
-      <PageHead domaine="economie" title="Bourses et aides aux études" intro={<>La <Mot m="bourse">bourse</Mot> va aux mieux <Mot m="classement">classés</Mot> de chaque filière. Pas de dossier à déposer.</>} />
+      <PageHead title="Bourses et aides aux études" intro={<>La <Mot m="bourse">bourse</Mot> va aux mieux <Mot m="classement">classés</Mot> de chaque filière. Pas de dossier à déposer.</>} />
       <div className="wrap">
         <div className="grid gap-4 md:grid-cols-3">
           {REGIMES.map((r, i) => (
@@ -40,7 +40,7 @@ export default function Bourses() {
 
         <Section title="Comment ça se passe" action={<MoreLink to="/filieres">Voir les places par filière</MoreLink>}>
           <ol className="grid gap-4 md:grid-cols-3">
-            {ETAPES.map((e, i) => <li key={i} className="flex gap-4 text-xl leading-snug md:block"><span className="block font-display text-6xl leading-none font-extrabold text-accent-text md:mb-3">{i + 1}</span>{e}</li>)}
+            {ETAPES.map((e, i) => <li key={i} className="flex gap-4 text-xl leading-snug md:block"><span className="block font-display text-6xl leading-none font-bold text-accent-text md:mb-3">{i + 1}</span>{e}</li>)}
           </ol>
           <div className="mt-4">
             <Notice title="Changer de filière fait perdre la bourse">
@@ -57,7 +57,7 @@ export default function Bourses() {
         <Section title="Étudier à l’étranger">
           <p className="mb-4 max-w-2xl text-muted">Le Bénin a des accords avec ces pays. Les places changent chaque année.</p>
           <dl className="grid gap-4 md:grid-cols-3">
-            {COOPERATION.map(([pays, detail]) => <div key={pays}><dt className="font-display text-2xl font-extrabold">{pays}</dt><dd className="text-muted">{detail}</dd></div>)}
+            {COOPERATION.map(([pays, detail]) => <div key={pays}><dt className="font-display text-2xl font-bold">{pays}</dt><dd className="text-muted">{detail}</dd></div>)}
           </dl>
           <p className="mt-6 max-w-2xl">Pour t’informer, contacte la Direction des Bourses (DBAU) ou l’ambassade du pays.</p>
         </Section>

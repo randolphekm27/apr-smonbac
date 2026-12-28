@@ -1,9 +1,10 @@
-/* Atkinson Hyperlegible : dessinée avec le Braille Institute pour que chaque lettre se reconnaisse */
-@import "@fontsource-variable/atkinson-hyperlegible-next";
+/* Schibsted Grotesk pour les titres, Source Sans 3 pour les textes : sobres et très lisibles */
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/source-sans-3";
 @import "tailwindcss";
 
 /* Palette Zaide, accent « Indigo électrique ».
-   Corail, safran et émeraude ne servent qu'à distinguer les domaines d'études. */
+   Corail, safran et émeraude restent de petites touches. */
 :root {
   --indigo: #3a45f0;
   --nuit: #14173f;
@@ -37,8 +38,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-soft: var(--soft);
@@ -62,10 +63,10 @@
     background: var(--bg); color: var(--fg);
     font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.55;
   }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.12; text-wrap: balance; letter-spacing: -0.02em; }
-  h1 { font-size: clamp(2.375rem, 5.4vw, 4.25rem); letter-spacing: -0.035em; line-height: 1; }
-  h2 { font-size: clamp(1.875rem, 3.8vw, 2.875rem); letter-spacing: -0.03em; line-height: 1.05; }
-  h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.25; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; text-wrap: balance; letter-spacing: -0.015em; }
+  h1 { font-size: clamp(2.125rem, 4.4vw, 3.5rem); letter-spacing: -0.03em; line-height: 1.06; }
+  h2 { font-size: clamp(1.625rem, 3vw, 2.375rem); letter-spacing: -0.025em; line-height: 1.12; }
+  h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.25; }
   p, li, dd, h1, h2, h3, a { overflow-wrap: break-word; }
   button, summary, select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -125,24 +126,12 @@
   .go { transition: transform .35s var(--ease-out-expo); }
   :is(.row, .card):hover .go { transform: translateX(5px); }
 
-  /* Bande de couleur, d'un bord à l'autre de l'écran */
-  .bande { position: relative; isolation: isolate; overflow: hidden; background: var(--fond, var(--indigo)); color: var(--encre, #fff); }
-  .bande .btn { background: var(--encre, #fff); color: var(--fond-texte, #14173f); }
-  .bande .btn:hover, .bande .btn[aria-pressed="true"] { background: #f5a800; color: #14173f; }
-  .bande .link { color: inherit; }
-  .bande :focus-visible { outline-color: currentColor; }
-
-  /* Dessins : un léger mouvement au survol */
-  .dessin { transition: transform .5s var(--ease-out-expo); }
-  :is(a, li, .card):hover > .dessin { transform: rotate(-4deg) scale(1.06); }
-
-  .tone-indigo { --tone: var(--indigo); --on: #fff; }
-  .tone-corail { --tone: var(--corail); --on: #14173f; }
-  .tone-safran { --tone: var(--safran); --on: #14173f; }
-  .tone-emeraude { --tone: var(--emeraude); --on: #fff; }
-  .tone-nuit { --tone: #14173f; --on: #fff; }
-  :root[data-theme="dark"] .tone-nuit { --tone: #dfe1ff; --on: #14173f; }
-  .tone { background: var(--tone); color: var(--on); }
+  /* Teintes douces, pour distinguer sans crier */
+  .tone { background: var(--tone, var(--surface)); }
+  .tone-corail { --tone: #ffe8e1; }
+  .tone-safran { --tone: #fff1cf; }
+  .tone-emeraude { --tone: #dcf3ea; }
+  :root[data-theme="dark"] .tone { --tone: var(--surface); }
 
   .prose > * + * { margin-top: .9rem; }
   .prose h3 { margin-top: 1.75rem; }
@@ -157,85 +146,12 @@
   dialog::backdrop { background: rgb(20 23 63 / .6); }
 }
 
-@keyframes monte { from { transform: translateY(6%); } }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .monte { animation: monte 1s var(--ease-out-expo); }
 }
 
-/* Le mouvement des dessins. Il s'arrête avec le bouton de l'accueil, ou si l'appareil demande moins d'animations. */
-@keyframes balance { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
-@keyframes palmes { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
-@keyframes souffle { from { transform: none; } to { transform: translateY(4px); } }
-@keyframes bras { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
-@keyframes tete { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(-7deg); } }
-@keyframes sac { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
-@keyframes coucou { 0%, 40%, 100% { transform: none; } 48%, 64%, 80% { transform: rotate(-24deg); } 56%, 72%, 88% { transform: rotate(14deg); } }
-@keyframes arrive { from { transform: translate(-96px, 73px); } 55% { transform: translate(-34px, -46px); } }
-@keyframes saut { 0%, 100% { transform: none; } 15% { transform: scaleY(.94); } 50% { transform: translateY(-62px); } 85% { transform: scaleY(.96); } }
-@keyframes soleil { from { transform: none; } to { transform: scale(1.035); } }
-@keyframes nuage { from { transform: translateX(70px); } to { transform: translateX(-190px); } }
-@keyframes glisse { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
-@keyframes pirogue { from { transform: translateX(-90px); } to { transform: translateX(120px); } }
-@keyframes tangage { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg) translateY(4px); } }
-@keyframes oiseau { from { transform: translate(-900px, 90px); } to { transform: translate(860px, -120px); } }
-@keyframes ailes { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
-@keyframes bulle { from { transform: scale(.6); opacity: 0; } }
-@keyframes onde { 0% { transform: none; opacity: .6; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
-@keyframes o-coeur { 0%, 30%, 100% { transform: none; } 8%, 22% { transform: scale(1.18); } 15% { transform: scale(1.02); } }
-@keyframes o-trace { 0% { stroke-dasharray: 0 1; } 45%, 100% { stroke-dasharray: 1 0; } }
-@keyframes o-grue { 0%, 55%, 100% { transform: none; } 20%, 35% { transform: translateY(24px); } }
-@keyframes o-balance { 0%, 50%, 100% { transform: none; } 10%, 30% { transform: rotate(-5deg); } 20%, 40% { transform: rotate(5deg); } }
-@keyframes o-saute { 0%, 34%, 100% { transform: none; } 14% { transform: translateY(-18px) rotate(5deg); } }
-@keyframes o-penche { 0%, 60%, 100% { transform: none; } 15% { transform: rotate(-9deg); } 35% { transform: rotate(7deg); } 48% { transform: rotate(-3deg); } }
-@keyframes o-frappe { 0%, 12%, 24%, 45%, 100% { transform: none; } 6%, 18%, 30% { transform: rotate(-20deg); } }
-@keyframes o-bulle { 0%, 60%, 100% { transform: none; opacity: 1; } 30% { transform: translateY(-14px); opacity: .5; } }
-@keyframes o-vague { from { transform: none; } to { transform: translateX(-20px); } }
-@keyframes o-ballon { 0%, 45%, 100% { transform: none; } 20% { transform: translateY(-22px) rotate(28deg); } }
-
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-pause]) {
-    .mv-palmier { animation: balance 5s ease-in-out infinite alternate; }
-    .mv-palmes { animation: palmes 3.4s ease-in-out infinite alternate; }
-    .mv-souffle { animation: souffle 1.6s ease-in-out infinite alternate; }
-    .mv-bras { animation: bras 1.6s ease-in-out infinite alternate; }
-    .mv-tete { animation: tete 6s ease-in-out infinite; }
-    .mv-sac { animation: sac 1.6s ease-in-out infinite alternate; }
-    .mv-coucou { animation: coucou 4.2s ease-in-out infinite; }
-    .mv-arrive { animation: arrive .75s ease-out backwards; }
-    .mv-saut { animation: saut .6s ease-out; transform-origin: 0 0; }
-    .mv-soleil { animation: soleil 6s ease-in-out infinite alternate; }
-    .mv-nuage { animation: nuage 40s ease-in-out infinite alternate; }
-    .mv-reflet { animation: glisse 3.6s ease-in-out infinite alternate; }
-    .mv-vagues { animation: glisse 5s ease-in-out infinite alternate-reverse; }
-    .mv-pirogue { animation: pirogue 26s ease-in-out infinite alternate; }
-    .mv-tangage { animation: tangage 2.6s ease-in-out infinite alternate; }
-    .mv-oiseau { animation: oiseau 34s linear infinite; }
-    .mv-ailes { animation: ailes .5s ease-in-out infinite alternate; }
-    .mv-bulle { animation: bulle .35s var(--ease-out-expo); }
-    .mv-onde { animation: onde 2.8s ease-out infinite; }
-
-    .ob { animation: 3.6s ease-in-out infinite paused; }
-    .ob-coeur { animation-name: o-coeur; }
-    .ob-trace { animation-name: o-trace; }
-    .ob-grue { animation-name: o-grue; animation-duration: 5s; }
-    .ob-balance { animation-name: o-balance; }
-    .ob-saute { animation-name: o-saute; }
-    .ob-penche { animation-name: o-penche; animation-duration: 4.6s; }
-    .ob-frappe { animation-name: o-frappe; }
-    .ob-bulle { animation-name: o-bulle; }
-    .ob-vague { animation-name: o-vague; animation-direction: alternate; }
-    .ob-ballon { animation-name: o-ballon; }
-    .objet.vu .ob, :is(.row, .card, li):hover .objet .ob { animation-play-state: running; }
-  }
-}
 .ville { transition: transform .35s var(--ease-out-expo); }
 .ville-active { transform: scale(1.7); }
-/* Sans mouvement, l'onde des villes et les aigrettes n'ont pas lieu d'être */
-.mv-onde { opacity: 0; }
-:root[data-pause] .mv-oiseau { display: none; }
-@media (prefers-reduced-motion: reduce) { .mv-oiseau { display: none; } }
-
 /* Petite fiche d'explication : en bas de l'écran, on la ferme en touchant à côté */
 .fiche-mot {
   position: fixed; inset: auto 0 calc(5.25rem + env(safe-area-inset-bottom)) 0; margin: 0 auto; width: min(34rem, calc(100% - 1.5rem));

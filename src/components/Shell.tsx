@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Bookmark, GraduationCap, House, Lightbulb, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { BRAND, OFFICIAL_PORTAL } from '../brand';
 import { Link, useLocation } from '../lib/router';
-import { Rivage } from './Dessins';
-import { Mark } from './ui';
+import { Mark, Marches } from './ui';
 
 const ORIENTATION = [
   { to: '/filieres', label: 'Filières' },
@@ -59,7 +58,7 @@ export function Header() {
   return (
     <header className="no-print sticky top-0 z-30 bg-bg">
       <div className="wrap flex h-18 items-center justify-between gap-4">
-        <Link to="/" className="group flex min-h-11 items-center gap-3 font-display text-xl leading-none font-extrabold whitespace-nowrap">
+        <Link to="/" className="group flex min-h-11 items-center gap-3 font-display text-xl leading-none font-bold whitespace-nowrap">
           <Logo /> <span>{BRAND.court}<span className="text-accent-text">{BRAND.name.slice(BRAND.court.length)}</span></span>
         </Link>
         <nav aria-label="Navigation principale" className="hidden lg:block">
@@ -158,11 +157,11 @@ export function BottomNav() {
 export function Footer() {
   return (
     <footer className="no-print mt-16">
-      <Rivage className="h-32 md:h-48" />
-      <div className="bg-accent-deep pb-28 text-white [&_:focus-visible]:outline-white lg:pb-14">
-        <div className="wrap grid gap-10 pt-8 sm:grid-cols-2 md:pt-10 lg:grid-cols-4">
+      <div className="relative isolate overflow-hidden bg-accent-deep pb-28 text-white [&_:focus-visible]:outline-white lg:pb-14">
+        <Marches className="absolute right-0 bottom-0 -z-10 h-full text-white/5" />
+        <div className="wrap grid gap-10 pt-12 sm:grid-cols-2 md:pt-14 lg:grid-cols-4">
           <div className="sm:col-span-2">
-            <p className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight"><Mark className="h-9 w-9" /> {BRAND.name}</p>
+            <p className="flex items-center gap-3 font-display text-3xl font-bold tracking-tight"><Mark className="h-9 w-9" /> {BRAND.name}</p>
             <p className="mt-5 max-w-md">
               Site indépendant du ministère. Source : Guide d’information universitaire 2025-2026.
               Pour faire tes vœux, va sur{' '}
@@ -171,7 +170,7 @@ export function Footer() {
           </div>
           {[{ title: "S'orienter", items: ORIENTATION }, { title: 'Créer', items: CREATION }].map((group) => (
             <nav key={group.title} aria-label={group.title}>
-              <p className="font-display text-xl font-extrabold">{group.title}</p>
+              <p className="font-display text-xl font-bold">{group.title}</p>
               <ul className="mt-2">
                 {group.items.map((l) => (
                   <li key={l.to}><Link to={l.to} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline lg:min-h-9">{l.label}</Link></li>

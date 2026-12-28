@@ -36,7 +36,7 @@ export default function EcolesPrivees() {
 
   return (
     <>
-      <PageHead domaine="sciences" title="Écoles privées" intro="Toutes les écoles privées du guide officiel et leurs filières." />
+      <PageHead title="Écoles privées" intro="Toutes les écoles privées du guide officiel et leurs filières." />
       <div className="wrap pb-10">
         <EcoleTabs current="privees" />
         <form role="search" onSubmit={(e) => e.preventDefault()} className="card space-y-4 p-4 md:p-6">

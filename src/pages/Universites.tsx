@@ -1,5 +1,5 @@
 import React from 'react';
-import { Carte } from '../components/Dessins';
+import { Carte } from '../components/Carte';
 import { Mot } from '../components/Mot';
 import { UniversityCard } from '../components/cards';
 import { Load, PageHead } from '../components/ui';
@@ -12,7 +12,7 @@ export default function Universites() {
   const state = useAsync(loadUniversities, []);
   return (
     <>
-      <PageHead title="Universités et écoles" intro={<>Une <Mot m="universite">université</Mot> réunit plusieurs <Mot m="faculte">facultés</Mot>, <Mot m="ecole">écoles</Mot> et <Mot m="institut">instituts</Mot>. Choisis-en une pour voir ce qu’on y étudie.</>} image={<Carte villes={['Natitingou', 'Parakou', 'Kétou', 'Abomey', 'Lokossa', 'Abomey-Calavi', 'Sèmè-Podji']} className="h-full md:my-4 md:h-80" />} />
+      <PageHead title="Universités et écoles" intro={<>Une <Mot m="universite">université</Mot> réunit plusieurs <Mot m="faculte">facultés</Mot>, <Mot m="ecole">écoles</Mot> et <Mot m="institut">instituts</Mot>. Choisis-en une pour voir ce qu’on y étudie.</>} image={<Carte villes={['Natitingou', 'Parakou', 'Kétou', 'Abomey', 'Lokossa', 'Abomey-Calavi', 'Sèmè-Podji']} className="h-64" />} />
       <div className="wrap">
         <EcoleTabs current="publiques" />
         <Load state={state} what="les universités">

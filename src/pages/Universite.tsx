@@ -1,6 +1,6 @@
 import React from 'react';
 import { Building2, CalendarDays, GraduationCap, Landmark, MapPin } from 'lucide-react';
-import { Carte, villesDe } from '../components/Dessins';
+import { Carte, villesDe } from '../components/Carte';
 import { Contacts } from '../components/Contacts';
 import { Mot } from '../components/Mot';
 import { Facts, Go, Load, NotFound, PageHead, Photo, RichText, Section } from '../components/ui';
@@ -16,7 +16,7 @@ export default function Universite({ slug }: { slug: string }) {
 
   return (
     <>
-      <PageHead title={u.nom} intro={u.description} crumbs={[{ label: 'Universités', to: '/orientation/universites' }]} image={<Carte villes={villesDe(u.ville)} point="#f2552c" className="h-full md:my-4 md:h-80" />} />
+      <PageHead title={u.nom} intro={u.description} crumbs={[{ label: 'Universités', to: '/orientation/universites' }]} image={<Carte villes={villesDe(u.ville)} className="h-64" />} />
       <div className="wrap">
         <Photo src={u.banner_url || u.logo_url} sizes="(min-width: 1184px) 70rem, 100vw" className="mb-4 h-52 w-full rounded-[2rem] md:h-80" />
         <Facts items={[['Création', u.annee_creation, CalendarDays], ['Ville', u.ville, MapPin], ['Statut', u.statut, Landmark], ['Écoles et instituts', schools.length || null, GraduationCap], ['Campus', u.stats_campuses !== u.ville && u.stats_campuses, Building2]]} />

@@ -119,7 +119,7 @@ export default function Filiere({ slug }: { slug: string }) {
               {has(d.intro) && <div className="mt-4"><Card><RichText text={d.intro.join('\n')} /></Card></div>}
               {has(d.metiers) && (
                 <ul className="mt-10 grid gap-9">
-                  {d.metiers.map((x, i) => <li key={i} className="grid gap-x-12 gap-y-1 md:grid-cols-[1fr_1.5fr]"><h3 className="text-2xl font-extrabold tracking-tight text-accent-text md:text-3xl md:leading-tight">{x.titre}</h3><RichText text={x.texte} /></li>)}
+                  {d.metiers.map((x, i) => <li key={i} className="grid gap-x-12 gap-y-1 md:grid-cols-[1fr_1.5fr]"><h3 className="text-2xl font-bold tracking-tight text-accent-text md:text-3xl md:leading-tight">{x.titre}</h3><RichText text={x.texte} /></li>)}
                 </ul>
               )}
               {has(d.suite) && (

@@ -14,7 +14,7 @@ const PAGE = 30;
 function Tete() {
   const domaine = useLocation().query.get('domaine') as DomaineEtude;
   const connu = !!domaine && domaine in DOMAINES_ETUDE;
-  return <PageHead domaine={connu ? domaine : 'langues'} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : <>Une <Mot m="filiere">filière</Mot>, c’est ce que tu étudies après le bac. Tape un mot, ou choisis un domaine.</>} />;
+  return <PageHead domaine={connu ? domaine : undefined} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : <>Une <Mot m="filiere">filière</Mot>, c’est ce que tu étudies après le bac. Tape un mot, ou choisis un domaine.</>} />;
 }
 
 export default function Filieres() {
@@ -46,7 +46,7 @@ function Results({ majors }: { majors: MajorSummary[] }) {
 
   const found = majors.filter(
     (m) =>
-      (!q.trim() || matches(q, m.nom, m.school?.nom, m.university?.nom, m.university?.slug)) &&
+      (!q.trim() || matches(q, m.nom, DOMAINES_ETUDE[m.domaine].label, m.school?.nom, m.university?.nom, m.university?.slug)) &&
       (!bac || m.bacs.includes(bac)) &&
       (!mode || m.mode_entree === mode) &&
       (!domaine || m.domaine === domaine) &&
