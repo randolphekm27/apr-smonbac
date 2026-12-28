@@ -6,6 +6,7 @@ import { Facts, Load, NotFound, PageHead, Photo, ProjectBanner, RichText, SaveBu
 import { loadMajor, useAsync } from '../lib/data';
 import { parseDebouches } from '../lib/debouches';
 import { domaineDe, sigle, sigleUniversite } from '../lib/domaines';
+import { photoDomaine } from '../lib/photos';
 import { Link, urls, useTitle } from '../lib/router';
 
 const fcfa = (min?: number | null, max?: number | null) =>
@@ -41,6 +42,7 @@ export default function Filiere({ slug }: { slug: string }) {
   return (
     <>
       <PageHead
+        photo={m.photo_couverture_url || photoDomaine(domaineDe(m.nom))}
         title={m.nom}
         domaine={domaineDe(m.nom)}
         intro={m.accroche}

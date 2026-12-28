@@ -3,6 +3,7 @@ import { Mot } from '../components/Mot';
 import { Load, Notice, PageHead, Section } from '../components/ui';
 import { OFFICIAL_PORTAL } from '../brand';
 import { loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
+import { PHOTOS } from '../lib/photos';
 import { Link, urls, useTitle } from '../lib/router';
 
 export default function Concours() {
@@ -11,7 +12,7 @@ export default function Concours() {
   const state = useAsync(loadMajors, []);
   return (
     <>
-      <PageHead title="Filières sur concours" intro={<>Pour ces filières, tu passes un <Mot m="concours">concours</Mot> : des épreuves où seuls les meilleurs sont pris.</>} />
+      <PageHead photo={PHOTOS.examen} title="Filières sur concours" intro={<>Pour ces filières, tu passes un <Mot m="concours">concours</Mot> : des épreuves où seuls les meilleurs sont pris.</>} />
       <div className="wrap">
         <Notice title="Où trouver les dates ?">
           Elles changent chaque année. Tu choisis tes filières sur <a className="link" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>, puis tu t’inscris au concours auprès de l’établissement ou sur e-Services Bénin.

@@ -163,7 +163,7 @@ export function Footer() {
           <div className="sm:col-span-2">
             <p className="flex items-center gap-3 font-display text-3xl font-bold tracking-tight"><Mark className="h-9 w-9" /> {BRAND.name}</p>
             <p className="mt-5 max-w-md">
-              Site indépendant du ministère. Source : Guide d’information universitaire 2025-2026.
+              Site indépendant du ministère. Source : Guide d’information universitaire 2025-2026. Photos d’illustration.
               Pour faire tes vœux, va sur{' '}
               <a className="font-semibold underline underline-offset-4 hover:decoration-2" href={OFFICIAL_PORTAL.url} target="_blank" rel="noreferrer">{OFFICIAL_PORTAL.label}</a>.
             </p>

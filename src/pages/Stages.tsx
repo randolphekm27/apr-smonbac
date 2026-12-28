@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Printer } from 'lucide-react';
 import { PageHead, Section } from '../components/ui';
+import { PHOTOS } from '../lib/photos';
 import { useTitle } from '../lib/router';
 
 const PISTES = [
@@ -34,7 +35,7 @@ export default function Stages() {
   return (
     <>
       <div className="no-print">
-        <PageHead title="Stages et premier CV" intro="Où chercher un stage, et un CV prêt à imprimer." />
+        <PageHead photo={PHOTOS.entretien} title="Stages et premier CV" intro="Où chercher un stage, et un CV prêt à imprimer." />
         <div className="wrap">
           <Section title="Où chercher">
             <dl className="grid gap-4 md:grid-cols-2">

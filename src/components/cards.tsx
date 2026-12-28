@@ -2,9 +2,10 @@ import React from 'react';
 import { MapPin } from 'lucide-react';
 import { plural } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE, domaineDe, sigle, sigleUniversite } from '../lib/domaines';
+import { photoDomaine, photoUniversite } from '../lib/photos';
 import { Link, urls } from '../lib/router';
 import { Carte, villesDe } from './Carte';
-import { DomainIcon, Go, Photo } from './ui';
+import { DomainIcon, Go } from './ui';
 
 type MajorCard = {
   slug: string; nom: string; accroche?: string | null; mode_entree?: string | null; duree_etudes?: string | null; bourse?: number | null;
@@ -36,36 +37,68 @@ export function MajorRow({ major: m, as: Title = 'h2' }: { major: MajorCard; as?
   );
 }
 
-type UniversityCardData = { slug: string; nom: string; ville?: string | null; description?: string | null; stats_ecoles?: string | null; banner_url?: string | null };
-
-// Une université : sa place sur la carte, son nom, sa ville.
-export function UniversityCard({ university: u, as: Title = 'h2' }: { university: UniversityCardData; as?: 'h2' | 'h3' }) {
+// Le haut d'une carte : la photo, et une étiquette posée dessus
+function Couverture({ src, className = 'aspect-[16/9]', children }: { src: string; className?: string; children?: React.ReactNode }) {
   return (
-    <li className="card flex gap-5 overflow-hidden p-5 md:gap-7 md:p-7">
-      {u.banner_url
-        ? <Photo src={u.banner_url} sizes="10rem" className="h-44 w-28 shrink-0 rounded-2xl" />
-        : <Carte villes={villesDe(u.ville)} className="h-44 w-24 shrink-0 md:h-52 md:w-28" />}
-      <div className="flex min-w-0 grow flex-col">
-        <p className="font-display text-3xl leading-none font-bold tracking-tight text-accent-text md:text-4xl" aria-hidden="true">{sigleUniversite(u.slug)}</p>
-        <Title className="mt-2 text-xl leading-tight"><Link to={urls.university(u.slug)} className="cover">{u.nom}</Link></Title>
-        {u.ville && <p className="mt-2 flex items-start gap-1.5"><MapPin className="mt-1 h-5 w-5 shrink-0 text-accent-text" aria-hidden="true" />{u.ville}</p>}
-        <p className="mt-auto flex items-center justify-between gap-3 pt-4 font-semibold">
-          {Number(u.stats_ecoles) ? plural(Number(u.stats_ecoles), 'école') : 'Voir les écoles'}<Go />
-        </p>
+    <div className={`relative shrink-0 overflow-hidden ${className}`}>
+      <img src={src} alt="" width="900" height="640" loading="lazy" decoding="async" className="zoom h-full w-full object-cover" />
+      {children && <div className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]">{children}</div>}
+    </div>
+  );
+}
+const Etiquette = ({ children }: { children: React.ReactNode }) => (
+  <p className="rounded-xl bg-accent px-3.5 py-1.5 font-display text-lg leading-tight font-bold tracking-tight text-white" aria-hidden="true">{children}</p>
+);
+
+type UniversityCardData = { slug: string; nom: string; ville?: string | null; stats_ecoles?: string | null; banner_url?: string | null };
+
+// Une université : une photo, son sigle, son nom et sa place sur la carte.
+export function UniversityCard({ university: u, as: Title = 'h2' }: { university: UniversityCardData; as?: 'h2' | 'h3' }) {
+  const villes = villesDe(u.ville);
+  return (
+    <li className="card flex flex-col overflow-hidden">
+      <Couverture src={u.banner_url || photoUniversite(u.slug)}><Etiquette>{sigleUniversite(u.slug)}</Etiquette></Couverture>
+      <div className="flex grow gap-4 p-5 md:p-6">
+        <div className="flex min-w-0 grow flex-col">
+          <Title className="text-xl leading-tight md:text-2xl"><Link to={urls.university(u.slug)} className="cover">{u.nom}</Link></Title>
+          {u.ville && <p className="mt-2 flex items-start gap-1.5 text-muted"><MapPin className="mt-1 h-5 w-5 shrink-0 text-accent-text" aria-hidden="true" />{u.ville.replace(/ \/ /g, ', ')}</p>}
+          <p className="mt-auto flex items-center gap-2 pt-4 font-semibold text-accent-text">
+            {Number(u.stats_ecoles) ? plural(Number(u.stats_ecoles), 'école') : 'Voir les écoles'}<Go />
+          </p>
+        </div>
+        {!!villes.length && <Carte villes={villes} rayon={26} className="h-32 shrink-0 self-center" />}
       </div>
     </li>
   );
 }
 
-// Un domaine : son icône, son nom et ce qu'on y apprend.
+type SchoolCardData = { slug: string; nom: string; description?: string | null; photo_couverture_url?: string | null; filieres?: { nom: string }[] | null };
+
+// Une école : une photo de ce qu'on y étudie, son sigle, une phrase et quelques filières.
+export function SchoolCard({ school: s, universite, photo }: { school: SchoolCardData; universite: string; photo: string }) {
+  const court = sigle(s.nom);
+  const n = s.filieres?.length || 0;
+  return (
+    <li className="card flex flex-col overflow-hidden">
+      <Couverture src={s.photo_couverture_url || photo}>{court !== s.nom && <Etiquette>{court}</Etiquette>}</Couverture>
+      <div className="flex grow flex-col p-5 md:p-6">
+        <h3 className="text-xl leading-tight"><Link to={urls.school(universite, s.slug)} className="cover">{court !== s.nom ? s.nom.replace(/\s*\([^()]+\)\s*$/, '') : s.nom}</Link></h3>
+        {s.description && <p className="mt-2 line-clamp-3 text-muted">{s.description}</p>}
+        <p className="mt-auto flex items-center justify-between gap-3 pt-4 font-semibold text-accent-text">{n ? plural(n, 'filière') : 'Voir l’école'}<Go /></p>
+      </div>
+    </li>
+  );
+}
+
+// Un domaine : une photo, son nom et ce qu'on y apprend.
 export function DomainTile({ domaine, count, children }: { domaine: DomaineEtude; count?: number; children?: React.ReactNode }) {
   return (
-    <li className="card grid grid-cols-[auto_1fr] items-start gap-x-4 p-4 sm:flex sm:flex-col sm:p-5 md:p-6">
-      <DomainIcon domaine={domaine} />
-      <div className="sm:mt-4">
-        <h3><Link to={`/filieres?domaine=${domaine}`} className="cover">{DOMAINES_ETUDE[domaine].label}</Link></h3>
-        {children && <p className="mt-0.5 text-muted sm:mt-1.5">{children}</p>}
-        {!!count && <p className="mt-1 font-semibold text-accent-text sm:mt-3">{plural(count, 'filière')}</p>}
+    <li className="card flex flex-col overflow-hidden">
+      <Couverture src={photoDomaine(domaine)} className="aspect-[4/3] sm:aspect-[16/9]"><DomainIcon domaine={domaine} className="h-11 w-11 bg-accent! text-white!" /></Couverture>
+      <div className="flex grow flex-col p-3.5 sm:p-5">
+        <h3 className="text-lg leading-tight hyphens-auto sm:text-xl"><Link to={`/filieres?domaine=${domaine}`} className="cover">{DOMAINES_ETUDE[domaine].label}</Link></h3>
+        {children && <p className="mt-1 hidden text-muted sm:block">{children}</p>}
+        {!!count && <p className="mt-auto pt-2 font-semibold text-accent-text">{plural(count, 'filière')}</p>}
       </div>
     </li>
   );

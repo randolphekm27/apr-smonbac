@@ -4,6 +4,7 @@ import { Idea, IDEAS } from '../content/ideas';
 import { Filters, Load, NotFound, PageHead, RichText, SaveButton, Select, ShareButton, Tabs } from '../components/ui';
 import { matches, plural, useAsync } from '../lib/data';
 import { BESOINS, Besoin, Domaine, DOMAINES, Etape, ETAPES, loadProject, loadProjects, NewProject, Project, submitProject } from '../lib/projects';
+import { PHOTOS } from '../lib/photos';
 import { Link, setQuery, urls, useLocation, useTitle } from '../lib/router';
 import { readStore, writeStore } from '../lib/storage';
 
@@ -47,7 +48,7 @@ export function Projets() {
   const [q, domaine, etape, besoin] = ['q', 'domaine', 'etape', 'besoin'].map((k) => query.get(k) || '');
   return (
     <>
-      <PageHead title="Montre ce que tu construis" intro="Présente ton projet et trouve des équipiers.">
+      <PageHead photo={PHOTOS.equipe} title="Montre ce que tu construis" intro="Présente ton projet et trouve des équipiers.">
         <Link to="/projets/partager" className="btn btn-full mt-7">Partager un projet</Link>
       </PageHead>
       <div className="wrap">
@@ -114,7 +115,7 @@ export function Idees() {
   }, []);
   return (
     <>
-      <PageHead title="Des idées à lancer" intro="Prends-en une et lance-toi." />
+      <PageHead photo={PHOTOS.idees} title="Des idées à lancer" intro="Prends-en une et lance-toi." />
       <div className="wrap">
         <ProjectTabs current="idees" />
         <div className="mb-8 max-w-sm">
@@ -296,7 +297,7 @@ export function PartagerProjet() {
 
   return (
     <>
-      <PageHead title="Partage ton projet" intro="Même une simple idée compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
+      <PageHead photo={PHOTOS.ecrire} title="Partage ton projet" intro="Même une simple idée compte. Pas de compte à créer." crumbs={[{ label: 'Projets', to: '/projets' }]} />
       <form className="wrap" noValidate onSubmit={submit}>
         <div className="mx-auto max-w-3xl">
           <fieldset className="card space-y-6 p-5 md:p-10">

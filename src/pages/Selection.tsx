@@ -1,6 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { PageHead, Section } from '../components/ui';
+import { PHOTOS } from '../lib/photos';
 import { Link, urls, useTitle } from '../lib/router';
 import { toggleSaved, useSaved } from '../lib/storage';
 
@@ -13,7 +14,7 @@ export default function Selection() {
   ].filter((g) => g.items.length);
   return (
     <>
-      <PageHead title="Ma sélection" intro="Les filières et projets que tu enregistres restent sur cet appareil, sans compte." />
+      <PageHead photo={PHOTOS.livres} title="Ma sélection" intro="Les filières et projets que tu enregistres restent sur cet appareil, sans compte." />
       <div className="wrap">
         {!saved.length && (
           <div className="card p-6 md:p-10">

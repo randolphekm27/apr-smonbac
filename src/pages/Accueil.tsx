@@ -14,6 +14,7 @@ import poissons from '../images/poissons.webp';
 import sageFemme from '../images/sage-femme.webp';
 import { BACS, loadMajors, loadUniversities, plural, useAsync } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE, sigleUniversite } from '../lib/domaines';
+import { PHOTOS } from '../lib/photos';
 import { Link, navigate, urls, useTitle } from '../lib/router';
 
 const DOMAINES = Object.keys(DOMAINES_ETUDE) as DomaineEtude[];
@@ -82,7 +83,7 @@ export default function Accueil() {
     <>
       <section className="wrap grid items-center gap-10 pt-8 pb-12 md:pt-12 md:pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div>
-          <h1>Quelle filière, pour quel métier ?</h1>
+          <h1>Quelle filière après le BAC ?</h1>
           <p className="mt-5 max-w-xl text-xl leading-snug text-muted">
             On t’explique les <Mot m="debouche">débouchés</Mot> des filières au Bénin : ce que tu apprends, comment tu entres, et ce que tu peux devenir.
           </p>
@@ -129,12 +130,12 @@ export default function Accueil() {
         reponse={<>{total ? `Il y a ${total} filières dans le public, ` : 'Les filières du public sont '}rangées ici en {DOMAINES.length} domaines. Commence par celui qui t’attire.</>}
         lien={<Link to="/test" className="btn">Tu ne sais pas encore ? Fais le petit test</Link>}
       >
-        <ul className="grid gap-2.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           {DOMAINES.map((d) => <DomainTile key={d} domaine={d} count={counts.get(d)}>{METIERS[d].apprend}</DomainTile>)}
           <li className="card flex flex-col bg-accent! p-5 text-white md:p-6">
             <h3><Link to="/filieres" className="cover">Voir toutes les filières</Link></h3>
-            <p className="mt-1.5">Avec une recherche par bac, par université et par mode d’entrée.</p>
-            <ArrowRight className="go mt-auto hidden h-6 w-6 sm:block" aria-hidden="true" />
+            <p className="mt-1.5 hidden sm:block">Cherche par bac, par université ou par mode d’entrée.</p>
+            <ArrowRight className="go mt-auto h-6 w-6" aria-hidden="true" />
           </li>
         </ul>
       </Question>
@@ -217,14 +218,17 @@ export default function Accueil() {
       >
         <div className="grid gap-4 md:grid-cols-2">
           {([
-            ['Par classement', total && concours && total - concours, 'Tes notes du bac décident. Les meilleures notes passent d’abord.', 'Tu n’as pas d’épreuve à passer.', '/guides', 'Comprendre le classement'],
-            ['Par concours', concours, 'Tu passes des épreuves. Il faut faire mieux que les autres, car les places sont comptées.', 'Tu t’inscris en plus auprès de l’école.', '/concours', 'Voir les filières sur concours'],
-          ] as const).map(([titre, n, texte, detail, to, lien]) => (
-            <div key={titre} className="flex flex-col items-start rounded-3xl bg-bg p-6 md:p-8">
+            ['Par classement', total && concours && total - concours, 'Tes notes du bac décident. Les meilleures notes passent d’abord.', 'Tu n’as pas d’épreuve à passer.', '/guides', 'Comprendre le classement', PHOTOS.livres],
+            ['Par concours', concours, 'Tu passes des épreuves. Il faut faire mieux que les autres, car les places sont comptées.', 'Tu t’inscris en plus auprès de l’école.', '/concours', 'Voir les filières sur concours', PHOTOS.examen],
+          ] as const).map(([titre, n, texte, detail, to, lien, photo]) => (
+            <div key={titre} className="overflow-hidden rounded-3xl bg-bg">
+              <img src={photo} alt="" width="900" height="640" loading="lazy" className="h-44 w-full object-cover md:h-56" />
+              <div className="flex flex-col items-start p-6 md:p-8">
               <h3 className="text-2xl">{titre}</h3>
               {!!n && <p className="mt-1 font-semibold text-accent-text">{plural(n, 'filière')}</p>}
               <p className="mt-4">{texte}</p><p className="mt-1 mb-4">{detail}</p>
-              <span className="mt-auto"><MoreLink to={to}>{lien}</MoreLink></span>
+              <MoreLink to={to}>{lien}</MoreLink>
+              </div>
             </div>
           ))}
         </div>
@@ -264,8 +268,8 @@ export default function Accueil() {
       </Question>
 
       <div className="wrap grid gap-4 pt-14 md:grid-cols-2 md:pt-20">
-        {[['/guides', 'Un mot te bloque ?', 'Licence, UFR, quota, FPP : chaque mot est expliqué simplement.'], ['/projets', 'Tu as une idée de projet ?', 'Trouve une idée à lancer pendant tes études, ou présente la tienne.']].map(([to, titre, texte]) => (
-          <div key={to} className="card flex items-center justify-between gap-5 p-6 md:p-8"><div><h3><Link to={to} className="cover">{titre}</Link></h3><p className="mt-1 text-muted">{texte}</p></div><Go /></div>
+        {[['/guides', 'Un mot te bloque ?', 'Licence, UFR, quota, FPP : chaque mot est expliqué simplement.', PHOTOS.bibliotheque], ['/projets', 'Tu as une idée de projet ?', 'Trouve une idée à lancer pendant tes études, ou présente la tienne.', PHOTOS.equipe]].map(([to, titre, texte, photo]) => (
+          <div key={to} className="card flex items-center gap-4 overflow-hidden pr-5 md:gap-6 md:pr-8"><img src={photo} alt="" width="900" height="640" loading="lazy" className="h-full min-h-36 w-28 shrink-0 object-cover md:w-44" /><div className="grow py-5"><h3><Link to={to} className="cover">{titre}</Link></h3><p className="mt-1 text-muted">{texte}</p></div><Go /></div>
         ))}
       </div>
     </>

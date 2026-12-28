@@ -5,6 +5,7 @@ import { PageHead, RichText, Section } from '../components/ui';
 import { GUIDES } from '../content/guides';
 import { GROUPES, MOTS } from '../content/mots';
 import { matches } from '../lib/data';
+import { PHOTOS } from '../lib/photos';
 import { useTitle } from '../lib/router';
 
 export default function Guides() {
@@ -13,7 +14,7 @@ export default function Guides() {
   const mots = Object.entries(MOTS).filter(([, m]) => !q.trim() || matches(q, m.mot, m.sens, m.exemple));
   return (
     <>
-      <PageHead title="Comprendre l’orientation" intro="Filière, faculté, bourse, débouché : chaque mot expliqué simplement." />
+      <PageHead photo={PHOTOS.bibliotheque} title="Comprendre l’orientation" intro="Filière, faculté, bourse, débouché : chaque mot expliqué simplement." />
       <div className="wrap">
         <Section title="Du bac au métier"><Escalier /></Section>
         <Section title="Les mots à connaître">

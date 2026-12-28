@@ -6,6 +6,7 @@ import { Filters, Go, Load, PageHead, Select } from '../components/ui';
 import { chercherPrive } from './EcolesPrivees';
 import { BACS, loadMajors, MajorSummary, matches, plural, useAsync } from '../lib/data';
 import { DomaineEtude, DOMAINES_ETUDE } from '../lib/domaines';
+import { PHOTOS, photoDomaine } from '../lib/photos';
 import { Link, setQuery, useLocation, useTitle } from '../lib/router';
 
 const PAGE = 30;
@@ -14,7 +15,7 @@ const PAGE = 30;
 function Tete() {
   const domaine = useLocation().query.get('domaine') as DomaineEtude;
   const connu = !!domaine && domaine in DOMAINES_ETUDE;
-  return <PageHead domaine={connu ? domaine : undefined} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : <>Une <Mot m="filiere">filière</Mot>, c’est ce que tu étudies après le bac. Tape un mot, ou choisis un domaine.</>} />;
+  return <PageHead photo={connu ? photoDomaine(domaine) : PHOTOS.etudiants} domaine={connu ? domaine : undefined} title={connu ? DOMAINES_ETUDE[domaine].label : 'Trouve ta filière'} intro={connu ? 'Toutes les filières de ce domaine.' : <>Une <Mot m="filiere">filière</Mot>, c’est ce que tu étudies après le bac. Tape un mot, ou choisis un domaine.</>} />;
 }
 
 export default function Filieres() {

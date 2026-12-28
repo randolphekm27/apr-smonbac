@@ -3,7 +3,7 @@
 export const BRAND = {
   name: 'ScolaBac',
   court: 'Scola', // le nom qu'on dit, et le début du logo
-  tagline: 'Quelle filière, pour quel métier ?',
+  tagline: 'Quelle filière après le BAC ?',
   description:
     "On t’explique les débouchés des filières au Bénin : ce que tu apprends, comment tu entres, combien ça coûte et ce que tu peux devenir.",
 };

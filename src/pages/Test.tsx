@@ -3,6 +3,7 @@ import { DomainTile } from '../components/cards';
 import { DomainIcon, PageHead } from '../components/ui';
 import { loadMajors, useAsync } from '../lib/data';
 import { DomaineEtude } from '../lib/domaines';
+import { PHOTOS } from '../lib/photos';
 import { useTitle } from '../lib/router';
 
 type D = DomaineEtude;
@@ -33,7 +34,7 @@ export default function Test() {
 
   return (
     <>
-      <PageHead title="Qu’est-ce qui te ressemble ?" intro="Cinq questions, aucune mauvaise réponse. C’est une piste pour commencer, pas une décision." />
+      <PageHead photo={PHOTOS.horizon} title="Qu’est-ce qui te ressemble ?" intro="Cinq questions, aucune mauvaise réponse. C’est une piste pour commencer, pas une décision." />
       <div className="wrap pb-6">
         {question ? (
           <div className="mx-auto max-w-3xl">
