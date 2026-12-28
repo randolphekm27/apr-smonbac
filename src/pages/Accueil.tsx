@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Carte, villesDe } from '../components/Carte';
+import { Compteur, Curseur } from '../components/anim';
 import { DomainTile } from '../components/cards';
 import { Mot } from '../components/Mot';
 import { DomainIcon, Go, Marches, MoreLink } from '../components/ui';
@@ -111,8 +112,8 @@ export default function Accueil() {
           </form>
         </div>
         <div className="relative isolate h-76 overflow-hidden rounded-[2rem] bg-accent sm:h-[30rem] lg:h-[32rem]">
-          <Marches className="absolute right-0 bottom-0 -z-10 h-full text-white/12" />
-          <img src={bacheliers} alt="Deux bacheliers souriants, leurs cahiers à la main" width="1000" height="1103" fetchPriority="high" className="absolute inset-x-0 top-[5%] w-full" />
+          <Marches className="absolute right-0 bottom-0 -z-10 h-full text-white/12 marches-pose" />
+          <img src={bacheliers} alt="Deux bacheliers souriants, leurs cahiers à la main" width="1000" height="1103" fetchPriority="high" className="entree-photo absolute inset-x-0 top-[5%] w-full" />
         </div>
       </section>
 
@@ -120,7 +121,7 @@ export default function Accueil() {
         <p className="mb-3 font-display text-xl font-bold">Va droit à ta question</p>
         <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {QUESTIONS.map(([id, question]) => (
-            <li key={id}><a href={`#${id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-5 font-semibold transition-colors hover:bg-soft">{question}<ArrowDown className="h-5 w-5 shrink-0 text-accent-text" aria-hidden="true" /></a></li>
+            <li key={id}><a href={`#${id}`} className="group flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-surface px-5 font-semibold transition-colors hover:bg-soft">{question}<ArrowDown className="h-5 w-5 shrink-0 text-accent-text transition-transform duration-300 ease-out-expo group-hover:translate-y-1" aria-hidden="true" /></a></li>
           ))}
         </ul>
       </nav>
@@ -147,8 +148,8 @@ export default function Accueil() {
       >
         <ul className="mb-10 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           {PORTRAITS.map(([img, metier, filiere, mot]) => (
-            <li key={metier} className="relative overflow-hidden rounded-3xl bg-bg has-[.cover:focus-visible]:outline-3 has-[.cover:focus-visible]:outline-accent-text">
-              <img src={img} alt="" width="640" height="798" loading="lazy" className="aspect-square w-full object-cover object-[50%_12%]" />
+            <li key={metier} className="card relative overflow-hidden bg-bg! has-[.cover:focus-visible]:outline-3 has-[.cover:focus-visible]:outline-accent-text">
+              <div className="overflow-hidden"><img src={img} alt="" width="640" height="798" loading="lazy" className="zoom aspect-square w-full object-cover object-[50%_12%]" /></div>
               <div className="p-4 md:p-5">
                 <h3 className="leading-tight hyphens-auto">{metier}</h3>
                 <p className="mt-1 text-muted">Filière : <Link to={chercher(mot)} className="cover text-accent-text underline underline-offset-4">{filiere}</Link></p>
@@ -163,12 +164,14 @@ export default function Accueil() {
               {DOMAINES.map((d) => <option key={d} value={d}>{DOMAINES_ETUDE[d].label}</option>)}
             </select>
           </label>
-          <ul className="hidden gap-1 lg:grid">
+          <ul className="relative isolate hidden gap-1 lg:grid">
+            <Curseur as="li" actif={domaine} className="rounded-2xl bg-accent" />
             {DOMAINES.map((d) => (
-              <li key={d}><button type="button" aria-pressed={d === domaine} onClick={() => setDomaine(d)} className="min-h-12 w-full rounded-2xl px-4 text-left font-semibold transition-colors hover:bg-soft aria-pressed:bg-accent aria-pressed:text-white">{DOMAINES_ETUDE[d].label}</button></li>
+              <li key={d}><button type="button" aria-pressed={d === domaine} onClick={() => setDomaine(d)} className="min-h-12 w-full rounded-2xl px-4 text-left font-semibold transition-colors duration-300 not-aria-pressed:hover:bg-soft aria-pressed:text-white">{DOMAINES_ETUDE[d].label}</button></li>
             ))}
           </ul>
           <div aria-live="polite" className="rounded-3xl bg-bg p-5 md:p-9">
+            <div key={domaine} className="arrive">
             <div className="flex items-center gap-4">
               <DomainIcon domaine={domaine} />
               <div><h3 className="text-2xl">{DOMAINES_ETUDE[domaine].label}</h3><p className="text-muted">{METIERS[domaine].apprend}</p></div>
@@ -182,20 +185,22 @@ export default function Accueil() {
                 </li>
               ))}
             </ul>
+            </div>
           </div>
         </div>
       </Question>
 
       <Question id="mon-bac" titre="Que faire avec mon bac ?" reponse="Chaque filière accepte certaines séries. Touche la tienne.">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Série de bac">
-          {BACS.map((b) => <button key={b} type="button" className="btn min-w-14" aria-pressed={b === serie} onClick={() => setSerie(b)}>{b}</button>)}
+        <div className="relative isolate grid grid-cols-5 gap-1 rounded-[2rem] bg-surface p-2 sm:flex sm:flex-wrap" role="group" aria-label="Série de bac">
+          <Curseur actif={serie} />
+          {BACS.map((b) => <button key={b} type="button" className="btn min-w-14 justify-center bg-transparent! max-sm:px-1! max-sm:nth-[n+16]:col-span-full transition-colors! duration-300! not-aria-pressed:hover:text-accent-text!" aria-pressed={b === serie} onClick={() => setSerie(b)}>{b}</button>)}
         </div>
         {majors.status === 'error' && <p role="alert" className="mt-8">La liste ne se charge pas. <button type="button" className="link" onClick={majors.retry}>Réessayer</button></p>}
         {majors.status === 'loading' && <p role="status" className="mt-8 text-muted">Chargement…</p>}
         {!!total && (
           <div aria-live="polite" className="mt-9 grid gap-x-14 gap-y-7 lg:grid-cols-[20rem_1fr]">
             <div>
-              <p className="font-display text-7xl leading-none font-bold tracking-tight text-accent-text">{ouvertes.length}</p>
+              <p className="font-display text-7xl leading-none font-bold tracking-tight text-accent-text"><Compteur n={ouvertes.length} /></p>
               <p className="mt-2 text-xl leading-snug">{ouvertes.length > 1 ? 'filières ouvertes' : 'filière ouverte'} avec {serie.startsWith("DEAT") ? "un DEAT" : serie.startsWith("DT") ? "un DT ou un autre bac technique" : `un bac ${serie}`}</p>
               <Link to={`/filieres?bac=${encodeURIComponent(serie)}`} className="btn btn-full mt-5">Voir ces filières</Link>
             </div>

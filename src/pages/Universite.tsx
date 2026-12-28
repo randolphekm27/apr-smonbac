@@ -12,7 +12,7 @@ import { Link, useTitle } from '../lib/router';
 export default function Universite({ slug }: { slug: string }) {
   const state = useAsync(() => loadUniversity(slug), [slug]);
   useTitle(state.data?.university.nom ?? 'Université');
-  if (state.status !== 'ready') return <div className="wrap py-14"><Load state={state} what="cette université">{() => null}</Load></div>;
+  if (state.status !== 'ready') return <div className="wrap py-6 md:py-14"><Load fiche state={state} what="cette université">{() => null}</Load></div>;
   if (!state.data) return <NotFound what="Cette université" to="/orientation/universites" label="Voir les universités" />;
   const { university: u, schools } = state.data;
   const photos = photosEcoles(schools);

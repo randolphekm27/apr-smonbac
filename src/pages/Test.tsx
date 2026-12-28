@@ -40,6 +40,7 @@ export default function Test() {
           <div className="mx-auto max-w-3xl">
             <p className="text-muted">Question {n + 1} sur {QUESTIONS.length}</p>
             <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out-expo" style={{ width: `${((n + 1) / QUESTIONS.length) * 100}%` }} /></div>
+            <div key={n} className="arrive">
             <h2 ref={titre} tabIndex={-1} className="mt-8 outline-none">{question.q}</h2>
             <ul className="mt-6 grid gap-3">
               {question.r.map(([texte, d], i) => (
@@ -51,6 +52,7 @@ export default function Test() {
                 </li>
               ))}
             </ul>
+            </div>
             {n > 0 && <button type="button" className="link mt-6 min-h-11" onClick={() => setReponses(reponses.slice(0, -1))}>Revenir à la question d’avant</button>}
           </div>
         ) : (

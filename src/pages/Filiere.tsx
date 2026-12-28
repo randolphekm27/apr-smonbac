@@ -25,7 +25,7 @@ export default function Filiere({ slug }: { slug: string }) {
   const state = useAsync(() => loadMajor(slug), [slug]);
   useTitle(state.data?.major.nom ?? 'Filière');
 
-  if (state.status !== 'ready') return <div className="wrap py-14"><Load state={state} what="cette filière">{() => null}</Load></div>;
+  if (state.status !== 'ready') return <div className="wrap py-6 md:py-14"><Load fiche state={state} what="cette filière">{() => null}</Load></div>;
   if (!state.data) return <NotFound what="Cette filière" to="/filieres" label="Voir toutes les filières" />;
   const { major: m, school, university } = state.data;
   const has = (list?: unknown[] | null): list is unknown[] => !!list?.length;
